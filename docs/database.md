@@ -57,3 +57,17 @@ Se pueden eliminar después de validar la migración:
 DROP TABLE IF EXISTS _prisma_migrations;
 DROP SCHEMA IF EXISTS prisma_contract CASCADE;
 ```
+
+## Ventana de transición en producción
+
+El baseline y la migración `drop_legacy_account_issuer` ya se aplicaron en producción. Como el deploy anterior todavía usa Prisma, que selecciona `accounts.issuer` en sus consultas, la columna se volvió a crear temporalmente con un default:
+
+```sql
+ALTER TABLE "accounts" ADD COLUMN IF NOT EXISTS "issuer" text NOT NULL DEFAULT '';
+```
+
+Después de desplegar la versión con Drizzle, eliminarla:
+
+```sql
+ALTER TABLE "accounts" DROP COLUMN IF EXISTS "issuer";
+```
