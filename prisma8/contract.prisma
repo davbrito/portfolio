@@ -7,8 +7,8 @@ model Users {
   email         String
   emailVerified Boolean      @default(false)
   image         String?
-  createdAt     Timestamp(3) @default(now())
-  updatedAt     Timestamp(3)
+  createdAt     TimestampTemporal(3) @default(now())
+  updatedAt     TimestampTemporal(3)
   profile       Profile?
   accounts      Accounts[]
   passkeys      Passkeys[]
@@ -26,12 +26,12 @@ model Accounts {
   accessToken           String?
   refreshToken          String?
   idToken               String?
-  accessTokenExpiresAt  Timestamp(3)?
-  refreshTokenExpiresAt Timestamp(3)?
+  accessTokenExpiresAt  TimestampTemporal(3)?
+  refreshTokenExpiresAt TimestampTemporal(3)?
   scope                 String?
   password              String?
-  createdAt             Timestamp(3)  @default(now())
-  updatedAt             Timestamp(3)
+  createdAt             TimestampTemporal(3)  @default(now())
+  updatedAt             TimestampTemporal(3)
   issuer                String
   user                  Users         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "accounts_userId_fkey")
 
@@ -62,13 +62,13 @@ model Profile {
 }
 
 model Messages {
-  id        Uuid          @id(map: "Messages_pkey") @default(uuid(7))
+  id        Uuid          @id(map: "Messages_pkey") @onCreate(uuid(7))
   name      String
   email     String
   subject   String
   message   String
-  createdAt Timestamp(3)  @default(now())
-  readAt    Timestamp(3)?
+  createdAt TimestampTemporal(3)  @default(now())
+  readAt    TimestampTemporal(3)?
   profileId String
   profile   Profile       @relation(fields: [profileId], references: [userId], onDelete: Cascade, onUpdate: Cascade, map: "Messages_profileId_fkey", index: false)
 
@@ -85,7 +85,7 @@ model Passkeys {
   deviceType   String
   backedUp     Boolean
   transports   String?
-  createdAt    Timestamp(3)?
+  createdAt    TimestampTemporal(3)?
   aaguid       String?
   user         Users         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "passkeys_userId_fkey")
 
@@ -106,10 +106,10 @@ model RateLimits {
 
 model Sessions {
   id        String       @id(map: "sessions_pkey")
-  expiresAt Timestamp(3)
+  expiresAt TimestampTemporal(3)
   token     String
-  createdAt Timestamp(3) @default(now())
-  updatedAt Timestamp(3)
+  createdAt TimestampTemporal(3) @default(now())
+  updatedAt TimestampTemporal(3)
   ipAddress String?
   userAgent String?
   userId    String
@@ -124,9 +124,9 @@ model Verifications {
   id         String       @id(map: "verifications_pkey")
   identifier String
   value      String
-  expiresAt  Timestamp(3)
-  createdAt  Timestamp(3) @default(now())
-  updatedAt  Timestamp(3)
+  expiresAt  TimestampTemporal(3)
+  createdAt  TimestampTemporal(3) @default(now())
+  updatedAt  TimestampTemporal(3)
 
   @@index([identifier], map: "verifications_identifier_idx")
   @@map("verifications")
