@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { passkeyPlugin } from "@/lib/auth/passkey-plugin";
+import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey";
 import { useAuthForm } from "../auth-form";
 import { ReauthenticationAction } from "../reauthentication";
 
@@ -35,7 +35,9 @@ export function AddPasskeyDialog({ open, onOpenChange }: AddPasskeyDialogProps) 
       ...request,
       fetchOptions: {
         ...request?.fetchOptions,
-        onSuccess: () => handleOpenChange(false),
+        onSuccess: () => {
+          handleOpenChange(false);
+        },
       },
     };
     await addPasskey.mutateAsync(requestWithCallbacks);
@@ -48,7 +50,7 @@ export function AddPasskeyDialog({ open, onOpenChange }: AddPasskeyDialogProps) 
       await submitRequest({
         ...(name ? { name } : {}),
         ...(authenticatorAttachment ? { authenticatorAttachment } : {}),
-      } as AddPasskeyParams<PasskeyAuthClient>);
+      });
     },
   });
 
@@ -91,12 +93,13 @@ export function AddPasskeyDialog({ open, onOpenChange }: AddPasskeyDialogProps) 
                     <Input
                       id="passkey-name"
                       name={field.name}
-                      autoFocus
                       placeholder={localization.settings.optional}
                       disabled={addPasskey.isPending}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(event) => field.handleChange(event.target.value)}
+                      onChange={(event) => {
+                        field.handleChange(event.target.value);
+                      }}
                       aria-invalid={addPasskey.isError}
                     />
                     {addPasskey.error && (
