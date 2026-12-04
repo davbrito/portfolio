@@ -5,7 +5,7 @@ import { Fingerprint } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { passkeyPlugin } from "@/lib/auth/passkey-plugin";
+import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey";
 
 export type PasskeysEmptyProps = {
   onAddPress: () => void;

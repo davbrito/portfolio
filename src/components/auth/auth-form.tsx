@@ -10,7 +10,7 @@ import {
   validateAdditionalFieldValue,
 } from "@better-auth-ui/core";
 import { type AnyFormApi, createFormHook, createFormHookContexts } from "@tanstack/react-form";
-import { type ComponentProps, type FormEvent, type ReactNode, useRef } from "react";
+import { type ComponentProps, type SubmitEvent, type ReactNode, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -28,7 +28,7 @@ export function focusFirstInvalidAuthFormControl(form: HTMLFormElement) {
   });
 }
 
-function AuthFormFieldError() {
+function AuthFormFieldError({ id }: { id?: string }) {
   const field = useFieldContext<unknown>();
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
@@ -36,14 +36,14 @@ function AuthFormFieldError() {
 
   const errors = getFormFieldErrors(field.state.meta.errors);
 
-  return errors.length > 0 ? <FieldError errors={errors} /> : null;
+  return errors.length > 0 ? <FieldError id={id} errors={errors} /> : null;
 }
 
 function AuthFormServerError() {
   const form = useFormContext();
 
   return (
-    <form.Subscribe selector={(state) => state.errorMap.onServer}>
+    <form.Subscribe selector={(state): unknown => state.errorMap.onServer}>
       {(error) => {
         const formError = error && typeof error === "object" && "form" in error ? error.form : error;
         const errors = getFormFieldErrors(formError ? [formError] : []);
@@ -71,9 +71,11 @@ export function clearAuthFormFieldServerError(form: AnyFormApi, fieldName: strin
   form.setErrorMap({ onServer: undefined });
   if (!fieldName) return;
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- AnyFormApi has untyped field names
   const fieldMeta = form.getFieldMeta(fieldName as never);
   if (!fieldMeta?.errorMap.onServer) return;
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- AnyFormApi has untyped field names
   form.setFieldMeta(fieldName as never, (current = fieldMeta) => ({
     ...current,
     errorMap: { ...current.errorMap, onServer: undefined },
@@ -126,7 +128,7 @@ function AuthFormRoot({
   const form = useFormContext();
   const submittingRef = useRef(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submittingRef.current || form.state.isSubmitting) return;
 
@@ -144,7 +146,9 @@ function AuthFormRoot({
   return (
     <form
       {...props}
-      onInvalid={(event) => focusFirstInvalidAuthFormControl(event.currentTarget)}
+      onInvalid={(event) => {
+        focusFirstInvalidAuthFormControl(event.currentTarget);
+      }}
       onInput={(event) => {
         const target = event.target;
         const fieldName =
@@ -156,7 +160,7 @@ function AuthFormRoot({
         clearAuthFormFieldServerError(form, fieldName);
         onInput?.(event);
       }}
-      onSubmit={submit}
+      onSubmit={(event) => void submit(event)}
     >
       {children}
     </form>

@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { passkeyPlugin } from "@/lib/auth/passkey-plugin";
+import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey";
 
 export type ListedPasskey = {
   id: string;
@@ -41,7 +41,9 @@ export function DeletePasskeyDialog({ open, onOpenChange, passkey }: DeletePassk
   const previewId = `delete-passkey-preview-${passkey.id}`;
 
   const { mutate: deletePasskey, isPending: isDeleting } = useDeletePasskey(authClient, {
-    onSuccess: () => onOpenChange(false),
+    onSuccess: () => {
+      onOpenChange(false);
+    },
   });
 
   return (
@@ -70,7 +72,9 @@ export function DeletePasskeyDialog({ open, onOpenChange, passkey }: DeletePassk
             type="button"
             variant="destructive"
             disabled={isDeleting}
-            onClick={() => deletePasskey({ id: passkey.id })}
+            onClick={() => {
+              deletePasskey({ id: passkey.id });
+            }}
           >
             {isDeleting && <Spinner />}
 

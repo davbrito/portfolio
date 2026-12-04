@@ -6,7 +6,7 @@ import { Fragment, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ItemGroup, ItemSeparator } from "@/components/ui/item";
-import { passkeyPlugin } from "@/lib/auth/passkey-plugin";
+import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey";
 import { cn } from "@/lib/utils";
 
 import { AddPasskeyDialog } from "./add-passkey-dialog";
@@ -31,7 +31,14 @@ export function Passkeys({ className }: PasskeysProps) {
       <div className="flex items-end justify-between gap-3">
         <h2 className="truncate text-sm font-semibold">{passkeyLocalization.passkeys}</h2>
 
-        <Button className="shrink-0" size="sm" disabled={isPending} onClick={() => setAddOpen(true)}>
+        <Button
+          className="shrink-0"
+          size="sm"
+          disabled={isPending}
+          onClick={() => {
+            setAddOpen(true);
+          }}
+        >
           {passkeyLocalization.addPasskey}
         </Button>
       </div>
@@ -41,7 +48,11 @@ export function Passkeys({ className }: PasskeysProps) {
           {isPending ? (
             <PasskeySkeleton />
           ) : !passkeys?.length ? (
-            <PasskeysEmpty onAddPress={() => setAddOpen(true)} />
+            <PasskeysEmpty
+              onAddPress={() => {
+                setAddOpen(true);
+              }}
+            />
           ) : (
             <ItemGroup className="gap-0">
               {passkeys.map((passkey, index) => (

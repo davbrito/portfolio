@@ -56,9 +56,7 @@ export function UserProfile({ className }: UserProfileProps) {
   useEffect(() => {
     if (!session) return;
     form.reset({
-      additionalFields: getAdditionalFieldDefaultValues(
-        fieldsWithModelValues(profileFields, session.user as Record<string, unknown>),
-      ),
+      additionalFields: getAdditionalFieldDefaultValues(fieldsWithModelValues(profileFields, session.user)),
       name: session.user.name,
     });
   }, [form, profileFields, session]);
@@ -102,7 +100,9 @@ export function UserProfile({ className }: UserProfileProps) {
                             disabled={isPending}
                             value={field.state.value}
                             onBlur={field.handleBlur}
-                            onChange={(event) => field.handleChange(event.target.value)}
+                            onChange={(event) => {
+                              field.handleChange(event.target.value);
+                            }}
                             aria-invalid={isInvalid}
                           />
                         ) : (

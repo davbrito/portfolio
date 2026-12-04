@@ -42,14 +42,16 @@ export function ChangeAvatar({ className }: ChangeAvatarProps) {
     setIsUploading(true);
 
     try {
-      const resized = (await avatar.resize?.(file, avatar.size, avatar.extension)) || file;
+      const resized = await avatar.resize(file, avatar.size, avatar.extension);
 
       const image = (await avatar.upload?.(resized)) || (await fileToAvatarDataUrl(resized));
 
       updateUser(
         { image },
         {
-          onSuccess: () => toast.success(localization.settings.avatarChangedSuccess),
+          onSuccess: () => {
+            toast.success(localization.settings.avatarChangedSuccess);
+          },
         },
       );
     } catch (error) {
@@ -60,23 +62,29 @@ export function ChangeAvatar({ className }: ChangeAvatarProps) {
     setIsUploading(false);
   }
 
-  async function handleDelete() {
+  function handleDelete() {
     const currentImage = session?.user.image;
 
     updateUser(
       { image: null },
       {
-        onSuccess: async () => {
-          if (currentImage) {
-            setIsDeleting(true);
-            try {
-              await avatar.delete?.(currentImage);
-            } finally {
-              setIsDeleting(false);
+        onSuccess: () => {
+          void (async () => {
+            if (currentImage) {
+              setIsDeleting(true);
+              try {
+                await avatar.delete?.(currentImage);
+              } catch (error) {
+                console.error("[Better Auth UI] Image operation failed", error);
+                toast.error(localization.errors.imageDeleteFailed);
+                return;
+              } finally {
+                setIsDeleting(false);
+              }
             }
-          }
 
-          toast.success(localization.settings.avatarDeletedSuccess);
+            toast.success(localization.settings.avatarDeletedSuccess);
+          })();
         },
       },
     );
@@ -86,13 +94,19 @@ export function ChangeAvatar({ className }: ChangeAvatarProps) {
     <Field className={className}>
       <FieldLabel>{localization.settings.avatar}</FieldLabel>
 
-      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => void handleFileChange(e)}
+      />
 
       <div className="flex items-center gap-4">
         <Button
           type="button"
           variant="ghost"
-          className="h-auto w-auto rounded-full p-0"
+          className="size-auto rounded-full p-0"
           disabled={isPending}
           onClick={() => fileInputRef.current?.click()}
         >
@@ -116,7 +130,13 @@ export function ChangeAvatar({ className }: ChangeAvatarProps) {
               {localization.settings.uploadAvatar}
             </DropdownMenuItem>
 
-            <DropdownMenuItem variant="destructive" disabled={!session?.user.image} onClick={handleDelete}>
+            <DropdownMenuItem
+              variant="destructive"
+              disabled={!session?.user.image}
+              onClick={() => {
+                handleDelete();
+              }}
+            >
               <Trash2 />
 
               {localization.settings.deleteAvatar}

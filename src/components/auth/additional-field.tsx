@@ -1,6 +1,7 @@
 import {
   type AdditionalField as AdditionalFieldConfig,
   type AdditionalFieldFormValue,
+  type AdditionalFieldOption,
   getFormFieldErrors,
   resolveInputType,
 } from "@better-auth-ui/core";
@@ -25,7 +26,7 @@ import { Field, FieldContent, FieldError, FieldLabel } from "@/components/ui/fie
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -90,7 +91,7 @@ function CopyButton({ getValue, isDisabled }: { getValue: () => string | undefin
     <InputGroupButton
       aria-label={copied ? localization.settings.copiedToClipboard : localization.settings.copyToClipboard}
       title={copied ? localization.settings.copiedToClipboard : localization.settings.copyToClipboard}
-      onClick={handleCopy}
+      onClick={() => void handleCopy()}
       disabled={isDisabled}
     >
       {copied ? <Check /> : <Copy />}
@@ -156,7 +157,9 @@ export function AdditionalField({
           name={name}
           value={valueToString(value)}
           onBlur={onBlur}
-          onChange={(event) => onChange(event.target.value || null)}
+          onChange={(event) => {
+            onChange(event.target.value || null);
+          }}
           placeholder={field.placeholder}
           required={field.required}
           readOnly={field.readOnly}
@@ -186,7 +189,9 @@ export function AdditionalField({
           step={field.step ?? (maxFractionDigits ? 1 / 10 ** maxFractionDigits : undefined)}
           value={typeof value === "number" ? value : ""}
           onBlur={onBlur}
-          onChange={(event) => onChange(event.target.value === "" ? null : event.target.valueAsNumber)}
+          onChange={(event) => {
+            onChange(event.target.value === "" ? null : event.target.valueAsNumber);
+          }}
           placeholder={field.placeholder}
           required={field.required}
           readOnly={field.readOnly}
@@ -243,7 +248,9 @@ export function AdditionalField({
           name={name}
           checked={value === true}
           onBlur={onBlur}
-          onCheckedChange={(checked) => onChange(checked === true)}
+          onCheckedChange={(checked) => {
+            onChange(checked === true);
+          }}
           required={field.required}
           disabled={isPending || field.readOnly}
           aria-invalid={isInvalid}
@@ -263,10 +270,11 @@ export function AdditionalField({
         <FieldLabel htmlFor={name}>{field.label}</FieldLabel>
 
         <Select
-          items={field.options ?? []}
           name={name}
           value={valueToString(value) || undefined}
-          onValueChange={(nextValue) => onChange(nextValue)}
+          onValueChange={(nextValue) => {
+            onChange(nextValue);
+          }}
           required={field.required}
           disabled={isPending || field.readOnly}
         >
@@ -275,13 +283,11 @@ export function AdditionalField({
           </SelectTrigger>
 
           <SelectContent>
-            <SelectGroup>
-              {field.options?.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
+            {field.options?.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 
@@ -301,7 +307,9 @@ export function AdditionalField({
           items={field.options ?? []}
           name={name}
           value={selectedOption ?? null}
-          onValueChange={(option) => onChange(option?.value ?? null)}
+          onValueChange={(option) => {
+            onChange(option?.value ?? null);
+          }}
           required={field.required}
           disabled={isPending || field.readOnly}
         >
@@ -311,7 +319,7 @@ export function AdditionalField({
             <ComboboxEmpty>No items found.</ComboboxEmpty>
 
             <ComboboxList>
-              {(option) => (
+              {(option: AdditionalFieldOption) => (
                 <ComboboxItem key={option.value} value={option}>
                   {option.label}
                 </ComboboxItem>
@@ -384,7 +392,9 @@ function InputField({ name, field, value, onBlur, onChange, isInvalid, errors, i
             step={nativeStep}
             value={valueToString(value)}
             onBlur={onBlur}
-            onChange={(event) => onChange(event.target.value || null)}
+            onChange={(event) => {
+              onChange(event.target.value || null);
+            }}
             placeholder={field.placeholder}
             required={field.required}
             readOnly={field.readOnly}
@@ -418,7 +428,9 @@ function InputField({ name, field, value, onBlur, onChange, isInvalid, errors, i
         step={nativeStep}
         value={valueToString(value)}
         onBlur={onBlur}
-        onChange={(event) => onChange(event.target.value || null)}
+        onChange={(event) => {
+          onChange(event.target.value || null);
+        }}
         placeholder={field.placeholder}
         required={field.required}
         readOnly={field.readOnly}
@@ -458,7 +470,9 @@ function SliderField({ name, field, value, onBlur, onChange, isInvalid, errors, 
         name={name}
         value={[numericValue]}
         onBlur={onBlur}
-        onValueChange={(nextValue) => onChange((Array.isArray(nextValue) ? nextValue[0] : nextValue) ?? min)}
+        onValueChange={(nextValue) => {
+          onChange((typeof nextValue === "number" ? nextValue : nextValue[0]) ?? min);
+        }}
         min={min}
         max={max}
         step={step}
@@ -519,11 +533,11 @@ function DateInput({ name, field, value, onBlur, onChange, isInvalid, errors, is
               selected={date}
               defaultMonth={date}
               captionLayout="dropdown"
-              onSelect={(value) => {
-                if (!value) {
+              onSelect={(selectedDate) => {
+                if (!selectedDate) {
                   onChange(null);
                 } else {
-                  const nextValue = new Date(value);
+                  const nextValue = new Date(selectedDate);
                   if (isDateTime && time.trim()) {
                     const [hours = "0", minutes = "0", seconds = "0"] = time.split(":");
                     nextValue.setHours(Number(hours), Number(minutes), Number(seconds), 0);

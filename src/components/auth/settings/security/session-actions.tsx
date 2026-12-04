@@ -29,11 +29,12 @@ export function SessionActions(props: { hasOtherSessions: boolean }) {
     },
   });
   const revokeSessions = useRevokeSessions(authClient, {
-    onSuccess: () =>
+    onSuccess: () => {
       navigate({
         to: `${basePaths.auth}/${viewPaths.auth.signIn}`,
         replace: true,
-      }),
+      });
+    },
   });
 
   const isPending = revokeOtherSessions.isPending || revokeSessions.isPending;
@@ -44,19 +45,36 @@ export function SessionActions(props: { hasOtherSessions: boolean }) {
       <div className="flex flex-wrap justify-end gap-2 border-t p-4">
         <Button
           disabled={!props.hasOtherSessions || isPending}
-          onClick={() => setAction("other")}
+          onClick={() => {
+            setAction("other");
+          }}
           size="sm"
           type="button"
           variant="outline"
         >
           {localization.settings.signOutOtherDevices}
         </Button>
-        <Button disabled={isPending} onClick={() => setAction("all")} size="sm" type="button" variant="destructive">
+        <Button
+          disabled={isPending}
+          onClick={() => {
+            setAction("all");
+          }}
+          size="sm"
+          type="button"
+          variant="destructive"
+        >
           {localization.settings.signOutEverywhere}
         </Button>
       </div>
 
-      <AlertDialog open={action !== null} onOpenChange={(open) => !open && !isPending && setAction(null)}>
+      <AlertDialog
+        open={action !== null}
+        onOpenChange={(open) => {
+          if (!open && !isPending) {
+            setAction(null);
+          }
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
@@ -75,7 +93,13 @@ export function SessionActions(props: { hasOtherSessions: boolean }) {
             <AlertDialogCancel disabled={isPending}>{localization.settings.cancel}</AlertDialogCancel>
             <Button
               disabled={isPending}
-              onClick={() => (isEverywhere ? revokeSessions.mutate() : revokeOtherSessions.mutate())}
+              onClick={() => {
+                if (isEverywhere) {
+                  revokeSessions.mutate();
+                } else {
+                  revokeOtherSessions.mutate();
+                }
+              }}
               type="button"
               variant={isEverywhere ? "destructive" : "default"}
             >

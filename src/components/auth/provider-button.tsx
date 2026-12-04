@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  getAuthCallbackURL,
   type AuthSocialProvider,
   type AuthView,
   authMutationKeys,
@@ -8,6 +9,7 @@ import {
   getProviderName,
   type OAuthPopupAuthClient,
 } from "@better-auth-ui/core";
+
 import {
   renderProviderIcon,
   useAuth,
@@ -43,20 +45,17 @@ export function ProviderButton({
   className,
   ...props
 }: ProviderButtonProps) {
-  const { authClient, baseURL, localization, navigate, redirectTo, socialSignInMode } = useAuth();
+  const { authClient, baseURL, localization, navigate, redirectTo, socialSignInMode } = useAuth<OAuthPopupAuthClient>();
 
-  const callbackURL = `${baseURL}${redirectTo}`;
+  const callbackURL = getAuthCallbackURL(baseURL, redirectTo);
   const { fetchOptions, resetFetchOptions } = useFetchOptions();
 
   const { mutate: signInSocial, isPending: signInSocialPending } = useSignInSocial(authClient, {
     onError: resetFetchOptions,
   });
-  const { mutate: signInPopup, isPending: signInPopupPending } = useSignInOAuthPopup(
-    authClient as OAuthPopupAuthClient,
-    {
-      onError: resetFetchOptions,
-    },
-  );
+  const { mutate: signInPopup, isPending: signInPopupPending } = useSignInOAuthPopup(authClient, {
+    onError: resetFetchOptions,
+  });
 
   const providerId = getProviderId(provider);
   const providerIcon = renderProviderIcon(provider);
@@ -77,7 +76,11 @@ export function ProviderButton({
           callbackURL,
           requestSignUp: view === "signUp",
         },
-        { onSuccess: () => navigate({ to: redirectTo }) },
+        {
+          onSuccess: () => {
+            navigate({ to: redirectTo });
+          },
+        },
       );
       return;
     }

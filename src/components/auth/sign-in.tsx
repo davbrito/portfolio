@@ -1,6 +1,13 @@
 "use client";
 
-import { authMutationKeys, validateEmailAddress, validateStringLength } from "@better-auth-ui/core";
+import {
+  getAuthErrorCode,
+  getAuthLinkURL,
+  authMutationKeys,
+  validateEmailAddress,
+  validateStringLength,
+} from "@better-auth-ui/core";
+
 import { isPasskeyAutoFillEnabled, withPasskeyAutoFill } from "@better-auth-ui/core/plugins/passkey";
 import { AuthPrompts, useAuth, useFetchOptions, useSignInEmail } from "@better-auth-ui/react";
 import { useIsMutating } from "@tanstack/react-query";
@@ -34,26 +41,30 @@ export type SignInProps = {
  * @returns The rendered sign-in UI as a JSX element
  */
 export function SignIn({ className, socialLayout, socialPosition = "bottom" }: SignInProps) {
-  const { authClient, basePaths, emailAndPassword, localization, plugins, socialProviders, viewPaths, navigate, Link } =
-    useAuth();
+  const {
+    authClient,
+    basePaths,
+    emailAndPassword,
+    localization,
+    plugins,
+    socialProviders,
+    redirectTo,
+    viewPaths,
+    navigate,
+    Link,
+  } = useAuth();
 
   const { fetchOptions, resetFetchOptions } = useFetchOptions();
   const continueSignIn = useSignInContinuation();
 
   const { mutateAsync: signInEmail, isPending: signInEmailPending } = useSignInEmail(authClient, {
-    onError: (error, { email }) => {
-      form.setFieldValue("password", "");
-
-      if (error.error?.code === "EMAIL_NOT_VERIFIED") {
-        sessionStorage.setItem("better-auth-ui.verify-email", email);
-        navigate({
-          to: `${basePaths.auth}/${viewPaths.auth.verifyEmail}`,
-        });
-      }
-
+    meta: { errorPresentation: "inline" },
+    onError: () => {
       resetFetchOptions();
     },
-    onSuccess: (data) => continueSignIn(data),
+    onSuccess: (data) => {
+      continueSignIn(data);
+    },
   });
 
   const signInMutating = useIsMutating({
@@ -64,23 +75,34 @@ export function SignIn({ className, socialLayout, socialPosition = "bottom" }: S
   });
   const isPending = signInMutating + signUpMutating > 0;
 
-  const Captcha = plugins.find((plugin) => plugin.captchaComponent)?.captchaComponent;
+  const Captcha = plugins.find((plugin) => Boolean(plugin.captchaComponent))?.captchaComponent;
 
   const passkeyAutoFill = isPasskeyAutoFillEnabled(plugins);
 
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const form = useAuthForm({
     defaultValues: { email: "", password: "", rememberMe: false },
-    onSubmit: async ({ value }) =>
-      await signInEmail({
-        email: value.email,
-        password: value.password,
-        ...(emailAndPassword?.rememberMe ? { rememberMe: value.rememberMe } : {}),
-        fetchOptions,
-      }),
+    onSubmit: async ({ value }) => {
+      const email = value.email.trim();
+      try {
+        await signInEmail({
+          email,
+          password: value.password,
+          ...(emailAndPassword.rememberMe ? { rememberMe: value.rememberMe } : {}),
+          fetchOptions,
+        });
+      } catch (error) {
+        if (getAuthErrorCode(error) !== "EMAIL_NOT_VERIFIED") throw error;
+
+        sessionStorage.setItem("better-auth-ui.verify-email", email);
+        navigate({
+          to: getAuthLinkURL(`${basePaths.auth}/${viewPaths.auth.verifyEmail}`, redirectTo),
+        });
+      }
+    },
   });
 
-  const showSeparator = emailAndPassword?.enabled && socialProviders && socialProviders.length > 0;
+  const showSeparator = emailAndPassword.enabled && socialProviders && socialProviders.length > 0;
 
   return (
     <Card className={cn("w-full max-w-sm", className)}>
@@ -106,9 +128,9 @@ export function SignIn({ className, socialLayout, socialPosition = "bottom" }: S
             </>
           )}
 
-          {emailAndPassword?.enabled && (
+          {emailAndPassword.enabled && (
             <form.AppForm>
-              <form.AuthFormRoot>
+              <form.AuthFormRoot serverErrorMessage={localization.errors.generic}>
                 <FieldGroup>
                   <form.AppField
                     name="email"
@@ -136,7 +158,9 @@ export function SignIn({ className, socialLayout, socialPosition = "bottom" }: S
                             disabled={isPending}
                             value={field.state.value}
                             onBlur={field.handleBlur}
-                            onChange={(event) => field.handleChange(event.target.value)}
+                            onChange={(event) => {
+                              field.handleChange(event.target.value);
+                            }}
                             aria-invalid={isInvalid}
                           />
                           <field.AuthFormFieldError />
@@ -150,15 +174,15 @@ export function SignIn({ className, socialLayout, socialPosition = "bottom" }: S
                     validators={{
                       onChange: ({ value }) =>
                         validateStringLength(value, {
-                          maxLength: emailAndPassword?.maxPasswordLength,
+                          maxLength: emailAndPassword.maxPasswordLength,
                           maxLengthMessage: localization.auth.tooLong.replace(
                             "{{max}}",
-                            String(emailAndPassword?.maxPasswordLength),
+                            String(emailAndPassword.maxPasswordLength),
                           ),
-                          minLength: emailAndPassword?.minPasswordLength,
+                          minLength: emailAndPassword.minPasswordLength,
                           minLengthMessage: localization.auth.tooShort.replace(
                             "{{min}}",
-                            String(emailAndPassword?.minPasswordLength),
+                            String(emailAndPassword.minPasswordLength),
                           ),
                           requiredMessage: localization.auth.fieldRequired,
                         }),
@@ -178,11 +202,13 @@ export function SignIn({ className, socialLayout, socialPosition = "bottom" }: S
                               autoComplete={withPasskeyAutoFill("current-password", passkeyAutoFill)}
                               value={field.state.value}
                               onBlur={field.handleBlur}
-                              onChange={(event) => field.handleChange(event.target.value)}
+                              onChange={(event) => {
+                                field.handleChange(event.target.value);
+                              }}
                               placeholder={localization.auth.passwordPlaceholder}
                               required
-                              minLength={emailAndPassword?.minPasswordLength}
-                              maxLength={emailAndPassword?.maxPasswordLength}
+                              minLength={emailAndPassword.minPasswordLength}
+                              maxLength={emailAndPassword.maxPasswordLength}
                               disabled={isPending}
                               aria-invalid={isInvalid}
                             />
@@ -221,7 +247,9 @@ export function SignIn({ className, socialLayout, socialPosition = "bottom" }: S
                               name={field.name}
                               checked={field.state.value}
                               disabled={isPending}
-                              onCheckedChange={(checked) => field.handleChange(checked === true)}
+                              onCheckedChange={(checked) => {
+                                field.handleChange(typeof checked === "boolean" && checked);
+                              }}
                             />
 
                             <FieldLabel htmlFor="rememberMe" className="cursor-pointer text-sm font-normal">
@@ -234,6 +262,8 @@ export function SignIn({ className, socialLayout, socialPosition = "bottom" }: S
                   )}
 
                   {Captcha && <div className="flex justify-center">{Captcha}</div>}
+
+                  <form.AuthFormServerError />
 
                   <div className="flex flex-col gap-3">
                     <form.AuthFormSubmitButton
@@ -273,7 +303,7 @@ export function SignIn({ className, socialLayout, socialPosition = "bottom" }: S
         </div>
 
         <div className="mt-4 flex w-full flex-col items-center gap-3">
-          {emailAndPassword?.enabled && emailAndPassword?.forgotPassword && (
+          {emailAndPassword.enabled && emailAndPassword.forgotPassword && (
             <Link
               href={`${basePaths.auth}/${viewPaths.auth.forgotPassword}`}
               className="self-center text-sm underline-offset-4 hover:underline"
@@ -282,7 +312,7 @@ export function SignIn({ className, socialLayout, socialPosition = "bottom" }: S
             </Link>
           )}
 
-          {emailAndPassword?.enabled && (
+          {emailAndPassword.enabled && (
             <FieldDescription className="text-center">
               {localization.auth.needToCreateAnAccount}{" "}
               <Link href={`${basePaths.auth}/${viewPaths.auth.signUp}`} className="underline underline-offset-4">

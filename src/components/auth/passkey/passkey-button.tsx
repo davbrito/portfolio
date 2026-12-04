@@ -8,7 +8,7 @@ import { useCallback, useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { passkeyPlugin } from "@/lib/auth/passkey-plugin";
+import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey";
 import { cn } from "@/lib/utils";
 
 export type PasskeyButtonProps = {
@@ -60,7 +60,9 @@ export function PasskeyButton({ view }: PasskeyButtonProps) {
       variant="outline"
       disabled={isPending}
       className={cn("w-full", isPending && "pointer-events-none opacity-50")}
-      onClick={() => signInPasskey({ autoFill: false, fetchOptions })}
+      onClick={() => {
+        signInPasskey({ autoFill: false, fetchOptions });
+      }}
     >
       {passkeyPending ? <Spinner /> : <Fingerprint />}
       {localization.auth.continueWith.replace("{{provider}}", passkeyLocalization.passkey)}

@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { passkeyPlugin } from "@/lib/auth/passkey-plugin";
+import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey";
 import { useAuthForm } from "../auth-form";
 import type { ListedPasskey } from "./delete-passkey-dialog";
 
@@ -24,7 +24,9 @@ export function RenamePasskeyDialog({
   const { authClient, localization } = useAuth<PasskeyAuthClient>();
   const { localization: labels } = useAuthPlugin(passkeyPlugin);
   const updatePasskey = useUpdatePasskey(authClient, {
-    onSuccess: () => onOpenChange(false),
+    onSuccess: () => {
+      onOpenChange(false);
+    },
   });
   const form = useAuthForm({
     defaultValues: { name: passkey.name ?? "" },
@@ -53,10 +55,11 @@ export function RenamePasskeyDialog({
                   <Input
                     id={`passkey-name-${passkey.id}`}
                     name={field.name}
-                    autoFocus
                     value={field.state.value}
                     onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
+                    onChange={(event) => {
+                      field.handleChange(event.target.value);
+                    }}
                     required
                   />
                 </Field>
