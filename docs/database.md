@@ -36,7 +36,7 @@ Para cambios de esquema:
 
 ## Baseline en databases existentes
 
-El baseline se generó con `drizzle-kit pull --init` contra la database de desarrollo, que ya tenía las 8 tablas. Ese comando crea la migración, escribe `drizzle/__drizzle_migrations` y la marca como aplicada **sin ejecutar el DDL**.
+El baseline se generó con `drizzle-kit pull --init` contra la database de desarrollo, que ya tenía las 8 tablas. Ese comando crea la migración, escribe la tabla `drizzle.__drizzle_migrations` y la marca como aplicada **sin ejecutar el DDL**.
 
 La database de producción necesita el mismo paso una sola vez. Antes del primer deploy con Drizzle, ejecutar en orden:
 
