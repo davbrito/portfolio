@@ -181,6 +181,22 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  better-auth:
+    '@better-auth/passkey':
+      specifier: ^1.7.29
+      version: 1.7.29
+    better-auth:
+      specifier: ^1.7.29
+      version: 1.7.29
+  better-auth-ui:
+    '@better-auth-ui/core':
+      specifier: ^1.7.34
+      version: 1.7.34
+    '@better-auth-ui/react':
+      specifier: ^1.7.34
+      version: 1.7.34
+
 overrides:
   '@hono/node-server@<1.19.10': ^1.19.10
   '@hono/node-server@<1.19.13': ^1.19.13
@@ -248,13 +264,13 @@ importers:
         specifier: ^1.9.0
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@better-auth-ui/core':
-        specifier: ^1.7.34
+        specifier: catalog:better-auth-ui
         version: 1.7.34(@better-auth/agent-auth@0.6.2(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.2))(better-auth@1.7.29(7e8c8545afd555e4caca55664c6e6bcd)))(@better-auth/api-key@1.7.2(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.2))(@better-auth/utils@0.5.1)(better-auth@1.7.29(7e8c8545afd555e4caca55664c6e6bcd))(better-call@1.4.6(zod@4.6.7)))(@better-auth/passkey@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.2))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(7e8c8545afd555e4caca55664c6e6bcd))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.2))(@mikkelscheike/email-provider-links@5.2.2)(@tanstack/query-core@5.104.3)(better-auth@1.7.29(7e8c8545afd555e4caca55664c6e6bcd))
       '@better-auth-ui/react':
-        specifier: ^1.7.34
+        specifier: catalog:better-auth-ui
         version: 1.7.34(b8a6977aa334d6afecb93b3a444594ea)
       '@better-auth/passkey':
-        specifier: ^1.7.29
+        specifier: catalog:better-auth
         version: 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.2))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(7e8c8545afd555e4caca55664c6e6bcd))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.2)
       '@fontsource-variable/inter':
         specifier: ^5.3.0
@@ -311,7 +327,7 @@ importers:
         specifier: ^1.0.20
         version: 1.0.20
       better-auth:
-        specifier: ^1.7.29
+        specifier: catalog:better-auth
         version: 1.7.29(7e8c8545afd555e4caca55664c6e6bcd)
       bowser:
         specifier: ^2.14.1
