@@ -2,11 +2,11 @@ import "@tanstack/react-start/server-only";
 
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { captcha } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { db, schema } from "@/db";
 import { validateUserCreation } from "./auth/db-hooks";
-import { db } from "./db";
 import {
   BETTER_AUTH_SECRET,
   CF_TURNSTILE_SECRET_KEY,
@@ -23,8 +23,9 @@ export const auth = betterAuth({
   secret: BETTER_AUTH_SECRET,
   trustedOrigins: [url || ""].filter(Boolean),
 
-  database: prismaAdapter(db, {
-    provider: "postgresql",
+  database: drizzleAdapter(db, {
+    provider: "pg",
+    schema,
     transaction: true,
     usePlural: true,
   }),

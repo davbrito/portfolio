@@ -1,11 +1,13 @@
 import "@tanstack/react-start/server-only";
 
-import { db8 } from "@/lib/db8";
-import type { ProfileWithRelations } from "@/lib/db8-rows";
+import { db } from "@/db";
+import { users } from "@/db/schema";
+import type { ProfileWithRelations } from "@/lib/profile-types";
 import { ADMIN_EMAIL, siteUrl } from "@/lib/server-env";
 import { getStorageObject, putStorageObject } from "@/lib/storage";
 import { storedProfileDataSchema, type ProfilePayload, type StoredProfileData } from "@/lib/validators/profile";
 import { createServerOnlyFn } from "@tanstack/react-start";
+import { eq } from "drizzle-orm";
 import deburr from "lodash-es/deburr.js";
 import kebabCase from "lodash-es/kebabCase.js";
 import { createHash } from "node:crypto";
@@ -58,7 +60,7 @@ export async function findProfile(userId?: string): Promise<ProfileWithRelations
   let resolvedUserId = userId;
   if (!resolvedUserId) {
     try {
-      const admin = await db8.orm.public.Users.where({ email: ADMIN_EMAIL }).first();
+      const [admin] = await db.select({ id: users.id }).from(users).where(eq(users.email, ADMIN_EMAIL)).limit(1);
       resolvedUserId = admin?.id ?? "";
     } catch {
       resolvedUserId = "";

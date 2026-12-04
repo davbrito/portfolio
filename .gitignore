@@ -30,9 +30,6 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# prisma generated client
-/prisma/generated
-
 *.tsbuildinfo
 .vercel
 .env*.local

@@ -1,8 +1,6 @@
 /**
- * Row shapes for db8 queries that use `.include(...)`. That method's row
- * type doesn't resolve on this orm-postgres rc (namespaced accessor path) —
- * every field decays to `unknown`/`any` — so callers cast the query result
- * against these hand-written shapes instead, matching prisma8/contract.prisma.
+ * Row shapes for the profile data that `findProfile` adapts from YAML storage
+ * into the shape consumed by the landing page.
  */
 
 export interface ExperienceRow {

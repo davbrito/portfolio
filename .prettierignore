@@ -2,8 +2,7 @@ src/components/ui/
 pnpm-lock.yaml
 pnpm-workspace.yaml
 src/routeTree.gen.ts
-prisma8/generated/
-migrations/
+drizzle/*/snapshot.json
 .agents/
 .claude/
 .cursor/

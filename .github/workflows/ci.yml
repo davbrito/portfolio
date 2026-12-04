@@ -26,12 +26,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Generate Prisma client
-        run: pnpm exec prisma7 generate
-        env:
-          # prisma7.config.ts requires this to be set, but `generate` never connects to it
-          DATABASE_URL_UNPOOLED: "dummy"
-
       - name: Typecheck
         run: pnpm run typecheck
 

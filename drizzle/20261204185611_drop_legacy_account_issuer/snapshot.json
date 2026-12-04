@@ -1,0 +1,119 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1205f879-4c85-4582-b89e-d03e4a2692ac",
+  "prevIds": [
+    "9ab52f3c-e741-4294-93ab-bcd021b31ee7"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "accounts",
+        "accounts_issuer_accountId_uidx"
+      ],
+      "writes": [
+        "s|idx|public.accounts_issuer_accountId_uidx",
+        "n|idx|public.accounts_issuer_accountId_uidx",
+        "e|idx|public.accounts_issuer_accountId_uidx",
+        "n|rel|public.accounts_issuer_accountId_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.accounts",
+        "n|sch|public",
+        "e|col|public.accounts.issuer",
+        "e|col|public.accounts.accountId"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.accounts.accountId.issuer"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "accounts",
+        "issuer"
+      ],
+      "writes": [
+        "s|col|public.accounts.issuer",
+        "n|col|public.accounts.issuer",
+        "e|col|public.accounts.issuer"
+      ],
+      "reads": [
+        "n|tbl|public.accounts",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"accounts\",\"issuer\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"accounts_issuer_accountId_uidx\"]"
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"Messages\",\"Messages_pkey\"]",
+      "set": {
+        "nameExplicit": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"Profile\",\"Profile_pkey\"]",
+      "set": {
+        "nameExplicit": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"accounts\",\"accounts_pkey\"]",
+      "set": {
+        "nameExplicit": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"passkeys\",\"passkeys_pkey\"]",
+      "set": {
+        "nameExplicit": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"rateLimits\",\"rateLimits_pkey\"]",
+      "set": {
+        "nameExplicit": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"sessions\",\"sessions_pkey\"]",
+      "set": {
+        "nameExplicit": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"users\",\"users_pkey\"]",
+      "set": {
+        "nameExplicit": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"verifications\",\"verifications_pkey\"]",
+      "set": {
+        "nameExplicit": false
+      }
+    }
+  ]
+}
