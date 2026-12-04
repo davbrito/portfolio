@@ -61,7 +61,7 @@ export default function LandingFooter({ socialLinks, name }: Props) {
           </Mono>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Mono className="text-muted-foreground/70">
-              Hecho a mano con TanStack Start · React 19 · Tailwind 4 · Prisma
+              Hecho a mano con TanStack Start · React 19 · Tailwind 4 · Drizzle
             </Mono>
             <TechLink href="#inicio">Volver arriba ↑</TechLink>
           </div>
