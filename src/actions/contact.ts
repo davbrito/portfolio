@@ -1,6 +1,5 @@
 import { adminMiddleware } from "@/lib/auth/middleware";
 import { validateTurnstileToken } from "@/lib/captcha";
-import { db8 } from "@/lib/db8";
 import { createServerFn } from "@tanstack/react-start";
 import * as z from "zod";
 
@@ -23,15 +22,13 @@ export const contactFormAction = createServerFn({ method: "POST" })
         .max(5000, { error: "Mensaje muy largo" }),
     }),
   )
-  .handler(async (ctx) => {
-    const input = ctx.data;
-
-    const verification = await validateTurnstileToken(input.turnstileToken, ctx.context.ip);
+  .handler(async ({ data: input, context: { db, ip } }) => {
+    const verification = await validateTurnstileToken(input.turnstileToken, ip);
     if (!verification.success) {
       throw new Error("Verificación de seguridad fallida. Intenta nuevamente.");
     }
 
-    await db8.orm.public.Messages.create({
+    await db.orm.public.Messages.create({
       profileId: input.profileId,
       email: input.email,
       name: input.name,
@@ -49,10 +46,8 @@ export const listMessagesAction = createServerFn({ method: "GET" })
       filter: z.enum(["all", "read", "unread"]).default("all"),
     }),
   )
-  .handler(async (ctx) => {
-    const input = ctx.data;
-
-    let query = db8.orm.public.Messages.orderBy([(m) => m.createdAt.desc(), (m) => m.id.desc()]).limit(500);
+  .handler(async ({ data: input, context: { db } }) => {
+    let query = db.orm.public.Messages.orderBy([(m) => m.createdAt.desc(), (m) => m.id.desc()]).limit(500);
 
     if (input.filter === "read") query = query.where((m) => m.readAt.isNotNull());
     else if (input.filter === "unread") query = query.where((m) => m.readAt.isNull());
@@ -69,17 +64,13 @@ export const listMessagesAction = createServerFn({ method: "GET" })
 export const markReadMessageAction = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(z.object({ id: z.uuid({ message: "ID inválido" }) }))
-  .handler(async (ctx) => {
-    const input = ctx.data;
-
-    await db8.orm.public.Messages.where({ id: input.id }).update({ readAt: Temporal.Now.plainDateTimeISO() });
+  .handler(async ({ data: input, context: { db } }) => {
+    await db.orm.public.Messages.where({ id: input.id }).update({ readAt: Temporal.Now.plainDateTimeISO() });
   });
 
 export const deleteMessageAction = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(z.object({ id: z.uuid({ error: "ID inválido" }) }))
-  .handler(async (ctx) => {
-    const input = ctx.data;
-
-    await db8.orm.public.Messages.where({ id: input.id }).delete();
+  .handler(async ({ data: input, context: { db } }) => {
+    await db.orm.public.Messages.where({ id: input.id }).delete();
   });

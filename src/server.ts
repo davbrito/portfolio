@@ -1,11 +1,9 @@
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
-import { auth } from "./lib/auth";
-import { db } from "./lib/db";
+import { db8 } from "./lib/db8";
 import { getClientIp } from "./lib/request-ip";
 
 type AppRequestContext = {
-  db: typeof db;
-  auth: typeof auth;
+  db: typeof db8;
   ip: string | undefined;
 };
 
@@ -19,6 +17,6 @@ declare module "@tanstack/react-start" {
 
 export default createServerEntry({
   async fetch(request) {
-    return handler.fetch(request, { context: { db, auth, ip: getClientIp(request.headers) } });
+    return handler.fetch(request, { context: { db: db8, ip: getClientIp(request.headers) } });
   },
 });
