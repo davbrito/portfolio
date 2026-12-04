@@ -18,17 +18,19 @@ La aplicación usa **Drizzle ORM** (`drizzle-orm@1.0.0-rc.6`) sobre PostgreSQL (
 ## Comandos
 
 ```bash
-pnpm db:generate     # genera una migración a partir de src/db/schema.ts
+pnpm db:generate <nombre>  # p. ej. pnpm db:generate add_projects_table
 pnpm db:migrate      # aplica las migraciones pendientes
 pnpm db:pull         # introspecciona la DB (solo si hace falta)
 pnpm db:studio       # Drizzle Studio
 pnpm db:mark-baseline # una sola vez en databases que ya tenían el esquema
 ```
 
+Usar siempre nombres descriptivos para las migraciones: `add_projects_table`, `drop_legacy_account_issuer`, etc. El nombre forma parte del historial y es lo que se lee en el ledger.
+
 Para cambios de esquema:
 
 1. Editar `src/db/schema.ts`.
-2. `pnpm db:generate` y revisar el `migration.sql` generado.
+2. `pnpm db:generate <nombre>` y revisar el `migration.sql` generado.
 3. Commitear `drizzle/`.
 4. Aplicar con el workflow `migrate` (o `pnpm db:migrate`).
 
