@@ -51,25 +51,14 @@ No usar `drizzle-kit push` contra producción.
 
 ## Objetos legacy de Prisma
 
-En la database siguen existiendo `_prisma_migrations` y el schema `prisma_contract` (marker/ledger de Prisma 8). Drizzle los ignora: `drizzle.config.ts` filtra `_prisma_migrations` y limita el schema a `public`.
-
-Se pueden eliminar después de validar la migración:
-
-```sql
-DROP TABLE IF EXISTS _prisma_migrations;
-DROP SCHEMA IF EXISTS prisma_contract CASCADE;
-```
+Los objetos `_prisma_migrations` y el schema `prisma_contract` (marker/ledger de Prisma 8) ya se eliminaron de las databases de desarrollo y producción después de validar la migración. `drizzle.config.ts` sigue limitando el schema a `public` y filtrando `_prisma_migrations` por si apareciera en una database antigua.
 
 ## Ventana de transición en producción
 
-El baseline y la migración `drop_legacy_account_issuer` ya se aplicaron en producción. Como el deploy anterior todavía usa Prisma, que selecciona `accounts.issuer` en sus consultas, la columna se volvió a crear temporalmente con un default:
-
-```sql
-ALTER TABLE "accounts" ADD COLUMN IF NOT EXISTS "issuer" text NOT NULL DEFAULT '';
-```
-
-Después de desplegar la versión con Drizzle, eliminarla:
+El baseline y la migración `drop_legacy_account_issuer` se aplicaron en producción. Mientras el deploy anterior usaba Prisma —que selecciona `accounts.issuer` en sus consultas— la columna se mantuvo temporalmente con un default. Una vez desplegada y validada la versión con Drizzle, se eliminó:
 
 ```sql
 ALTER TABLE "accounts" DROP COLUMN IF EXISTS "issuer";
 ```
+
+La columna ya no existe en desarrollo ni en producción.
