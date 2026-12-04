@@ -36,13 +36,14 @@ Para cambios de esquema:
 
 El baseline se generó con `drizzle-kit pull --init` contra la database de desarrollo, que ya tenía las 8 tablas. Ese comando crea la migración, escribe `drizzle/__drizzle_migrations` y la marca como aplicada **sin ejecutar el DDL**.
 
-La database de producción necesita el mismo paso una sola vez, antes del primer deploy con Drizzle:
+La database de producción necesita el mismo paso una sola vez. Antes del primer deploy con Drizzle, ejecutar en orden:
 
 ```bash
 DATABASE_URL_UNPOOLED="postgresql://..." pnpm db:mark-baseline
+DATABASE_URL_UNPOOLED="postgresql://..." pnpm db:migrate
 ```
 
-El script es idempotente: si la baseline ya está marcada, no hace nada. Si la database está vacía, no marca nada y deja que `drizzle-kit migrate` cree el esquema desde cero.
+El primer comando marca el baseline sin ejecutar DDL; el segundo aplica las migraciones posteriores (por ejemplo, la limpieza de `accounts.issuer`). El script de baseline es idempotente: si ya está marcado, no hace nada. Si la database está vacía, no marca nada y deja que `db:migrate` cree el esquema desde cero.
 
 No usar `drizzle-kit push` contra producción.
 
