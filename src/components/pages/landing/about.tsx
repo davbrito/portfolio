@@ -16,7 +16,7 @@ const PRINCIPLES = [
   {
     icon: GaugeIcon,
     title: "Rendimiento medible",
-    text: "Interfaces rápidas y accesibles; las decisiones se validan con métricas, no con intuición.",
+    text: "Interfaces rápidas y accesibles; mido Core Web Vitals y priorizo lo que impacta al usuario.",
   },
   {
     icon: MessagesSquareIcon,

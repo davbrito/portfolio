@@ -32,13 +32,17 @@ export function LandingPage({ data }: { data: PortfolioData }) {
   const coreSkills = allSkills.filter((skill) => isCoreSkill(skill.level)).map((skill) => skill.name);
 
   // Cifras del hero: todas salen del contenido real del perfil.
-  const companyCount = new Set(experience.map((item) => item.company)).size;
+  const companyCount = new Set(experience.map((item) => item.company).filter(Boolean)).size;
+  // Admite "5+" o datos antiguos tipo "5+ años de experiencia".
+  const experienceValue = profile.experience.trim().match(/^\d+\+?/)?.[0] ?? profile.experience;
 
   const stats = [
-    { value: profile.experience, label: "años de experiencia" },
+    ...(experienceValue ? [{ value: experienceValue, label: "años de experiencia" }] : []),
     ...(companyCount > 1 ? [{ value: String(companyCount), label: "empresas" }] : []),
-    { value: String(projects.length), label: projects.length === 1 ? "proyecto publicado" : "proyectos publicados" },
-    { value: String(allSkills.length), label: "tecnologías" },
+    ...(projects.length > 0
+      ? [{ value: String(projects.length), label: projects.length === 1 ? "proyecto" : "proyectos" }]
+      : []),
+    ...(allSkills.length > 0 ? [{ value: String(allSkills.length), label: "tecnologías" }] : []),
   ];
 
   return (
@@ -49,7 +53,7 @@ export function LandingPage({ data }: { data: PortfolioData }) {
       <TelemetryBar navItems={NAV_ITEMS} profile={profile} />
 
       <main role="main">
-        <section id="inicio" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-12 pb-16 sm:px-6 md:pt-20 md:pb-20">
+        <section id="inicio" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-8 pb-12 sm:px-6 md:pt-20 md:pb-20">
           <Hero socialLinks={socialLinks} profile={profile} stats={stats} />
         </section>
 
@@ -68,7 +72,7 @@ export function LandingPage({ data }: { data: PortfolioData }) {
               number={2}
               eyebrow="Experiencia"
               title="Dónde he trabajado y qué"
-              accent="logré."
+              accent="aporté."
               description="Cada puesto con sus responsabilidades y aportes principales."
             />
             <Experience experience={experience} />
@@ -90,8 +94,8 @@ export function LandingPage({ data }: { data: PortfolioData }) {
               number={4}
               eyebrow="Proyectos"
               title="Trabajo seleccionado,"
-              accent="en producción."
-              description="Qué resuelve cada proyecto, con qué está construido y dónde verlo funcionando."
+              accent="en vivo."
+              description="Casos reales y experimentos: qué resuelve cada proyecto, con qué está construido y su estado."
             />
             <Projects projects={projects} />
           </section>
@@ -105,7 +109,7 @@ export function LandingPage({ data }: { data: PortfolioData }) {
         </div>
       </main>
 
-      <LandingFooter name={profile.name} socialLinks={socialLinks} />
+      <LandingFooter name={profile.name} socialLinks={socialLinks} available={profile.available} />
     </div>
   );
 }
