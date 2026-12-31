@@ -40,6 +40,33 @@ function toSafeSlug(str: string): string {
   return kebabCase(deburr(str)) || "item";
 }
 
+type StorageResponseData = {
+  status: number;
+  statusText: string;
+  body: string | null;
+  bodyReadError?: string;
+};
+
+async function readStorageResponseData(res: Response): Promise<StorageResponseData> {
+  try {
+    const body = await res.text();
+    return { status: res.status, statusText: res.statusText, body: body || null };
+  } catch (error) {
+    return {
+      status: res.status,
+      statusText: res.statusText,
+      body: null,
+      bodyReadError: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
+async function storageError(message: string, res: Response): Promise<Error> {
+  const data = await readStorageResponseData(res);
+  console.error(message, data);
+  return new Error(message, { cause: data });
+}
+
 export async function getProfileFromStorage(): Promise<StoredProfileData | null> {
   try {
     const upstream = await getStorageObject("profile/data.yaml");
@@ -137,7 +164,7 @@ export async function upsertProfile(_userId: string, data: ProfilePayload) {
     const storageKey = `profile/assets/${filename}`;
     const res = await putStorageObject(storageKey, buffer, { "Content-Type": contentType });
     if (!res.ok) {
-      throw new Error(`Failed to upload asset ${filename} to storage`);
+      throw await storageError(`Failed to upload asset ${filename} to storage`, res);
     }
     aboutImage = `/profile/assets/${filename}`;
   }
@@ -176,7 +203,7 @@ export async function upsertProfile(_userId: string, data: ProfilePayload) {
       const storageKey = `profile/assets/${filename}`;
       const res = await putStorageObject(storageKey, buffer, { "Content-Type": contentType });
       if (!res.ok) {
-        throw new Error(`Failed to upload asset ${filename} to storage`);
+        throw await storageError(`Failed to upload asset ${filename} to storage`, res);
       }
       image = `/profile/assets/${filename}`;
     }
@@ -206,7 +233,7 @@ export async function upsertProfile(_userId: string, data: ProfilePayload) {
   });
 
   if (!res.ok) {
-    throw new Error("Failed to save profile/data.yaml to storage");
+    throw await storageError("Failed to save profile/data.yaml to storage", res);
   }
 
   await revalidatePortfolioPage();
