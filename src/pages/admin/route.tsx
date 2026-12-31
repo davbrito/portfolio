@@ -4,7 +4,12 @@ import { getAuthSession } from "@/lib/auth/middleware";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin Page" }] }),
+  head: () => ({
+    meta: [{ title: "Administración" }, { name: "robots", content: "noindex, nofollow, noarchive" }],
+  }),
+  headers: () => ({
+    "X-Robots-Tag": "noindex, nofollow, noarchive",
+  }),
   async beforeLoad({ location, abortController: { signal } }) {
     const sessionData = await getAuthSession({ signal });
     if (!sessionData) {

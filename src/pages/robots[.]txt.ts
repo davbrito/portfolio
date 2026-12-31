@@ -8,9 +8,7 @@ export const Route = createFileRoute("/robots.txt")({
         const base = siteUrl.replace(/\/$/, "");
         const body = `User-agent: *
 Allow: /
-Disallow: /admin
 Disallow: /api
-Disallow: /auth
 
 Sitemap: ${base}/sitemap.xml
 `;
