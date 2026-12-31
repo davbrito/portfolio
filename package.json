@@ -56,6 +56,7 @@
     "react-dom": "^19.3.1",
     "react-dropzone": "^20.2.3",
     "react-hook-form": "^7.94.0",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
