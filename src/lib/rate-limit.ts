@@ -1,6 +1,6 @@
 import type { Database } from "@/db";
 import { rateLimits } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 
 interface RateLimitResult {
@@ -12,6 +12,10 @@ interface RateLimitResult {
 /**
  * Límite simple por clave (normalmente IP) con ventana fija en la tabla
  * `rateLimits`. Suficiente para acciones públicas puntuales como el CV.
+ *
+ * Se resuelve en una sola sentencia `INSERT ... ON CONFLICT DO UPDATE`
+ * mediante una CTE de Drizzle, de modo que PostgreSQL serializa las peticiones
+ * concurrentes por clave sin carreras entre lectura y escritura.
  */
 export async function checkRateLimit(
   db: Database,
@@ -20,29 +24,42 @@ export async function checkRateLimit(
   windowMs: number,
 ): Promise<RateLimitResult> {
   const now = Date.now();
-  const [row] = await db.select().from(rateLimits).where(eq(rateLimits.key, key)).limit(1);
 
-  if (!row) {
-    await db.insert(rateLimits).values({ id: uuidv7(), key, count: 1, lastRequest: now });
-    return { allowed: true, remaining: limit - 1, retryAfterSeconds: 0 };
-  }
+  const rateLimitUpsert = db.$with("rate_limit_upsert").as(
+    db
+      .insert(rateLimits)
+      .values({ id: uuidv7(), key, count: 1, lastRequest: now })
+      .onConflictDoUpdate({
+        target: rateLimits.key,
+        set: {
+          count: sql`
+            CASE
+              WHEN ${now} - ${rateLimits.lastRequest} >= ${windowMs} THEN 1
+              WHEN ${rateLimits.count} >= ${limit} THEN ${limit + 1}
+              ELSE ${rateLimits.count} + 1
+            END
+          `,
+          lastRequest: sql`
+            CASE
+              WHEN ${now} - ${rateLimits.lastRequest} >= ${windowMs} THEN ${now}
+              ELSE ${rateLimits.lastRequest}
+            END
+          `,
+        },
+      })
+      .returning({ count: rateLimits.count, lastRequest: rateLimits.lastRequest }),
+  );
 
-  if (now - row.lastRequest >= windowMs) {
-    await db.update(rateLimits).set({ count: 1, lastRequest: now }).where(eq(rateLimits.id, row.id));
-    return { allowed: true, remaining: limit - 1, retryAfterSeconds: 0 };
-  }
+  const [row] = await db.with(rateLimitUpsert).select().from(rateLimitUpsert);
+  if (!row) throw new Error("No se pudo actualizar el límite de peticiones");
 
-  if (row.count >= limit) {
-    return {
-      allowed: false,
-      remaining: 0,
-      retryAfterSeconds: Math.max(1, Math.ceil((row.lastRequest + windowMs - now) / 1000)),
-    };
-  }
+  const count = Number(row.count);
+  const lastRequest = Number(row.lastRequest);
+  const allowed = count <= limit;
 
-  await db
-    .update(rateLimits)
-    .set({ count: row.count + 1 })
-    .where(eq(rateLimits.id, row.id));
-  return { allowed: true, remaining: limit - row.count - 1, retryAfterSeconds: 0 };
+  return {
+    allowed,
+    remaining: Math.max(0, limit - count),
+    retryAfterSeconds: allowed ? 0 : Math.max(1, Math.ceil((lastRequest + windowMs - now) / 1000)),
+  };
 }
