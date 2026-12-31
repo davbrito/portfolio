@@ -1,137 +1,58 @@
-"use client";
-
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { buttonVariants, type Button } from "@/components/ui/button";
-import { CircularProgress } from "@/components/ui/circular-progress";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useTurnstile } from "@/hooks/use-turnstile";
 import { cn } from "@/lib/utils";
-import { ChevronDownIcon, Download } from "lucide-react";
-import type { ComponentProps, MouseEvent } from "react";
-import { useRef, useState } from "react";
+import { DownloadIcon } from "lucide-react";
 
 export type CvLanguage = "es" | "en";
 
-const LANGUAGES: { value: CvLanguage; label: string; hint: string }[] = [
-  { value: "es", label: "Español", hint: "ES" },
-  { value: "en", label: "English", hint: "EN" },
-];
-
 interface CvDownloadButtonProps {
   label: string;
+  /** Etiqueta corta para móvil (p. ej. "CV"). */
+  shortLabel?: string;
   className?: string;
-  variant?: ComponentProps<typeof Button>["variant"];
+  variant?: "default" | "outline";
+  showEnglish?: boolean;
 }
 
-export function CvDownloadButton({ label, className, variant = "outline" }: CvDownloadButtonProps) {
-  const [loading, setLoading] = useState(false);
-  const openInNewTabRef = useRef(false);
-  const languageRef = useRef<CvLanguage>("es");
+const CURRICULUM_URL = "/curriculum.pdf";
 
-  const { widget: turnstileWidget, reset: resetTurnstile } = useTurnstile({
-    onSuccess: (token) => {
-      void startDownload(token, languageRef.current, openInNewTabRef.current);
-    },
-    onError: () => {
-      setLoading(false);
-    },
-  });
-
-  function handleDownload(language: CvLanguage, event: MouseEvent<HTMLElement>) {
-    // Ctrl/Cmd/Shift+click or a middle-click (auxclick, button 1) should open the CV in a
-    // new tab, like a regular link. Ignore other auxiliary buttons (e.g. right-click).
-    if (event.type === "auxclick" && event.button !== 1) return;
-
-    languageRef.current = language;
-    openInNewTabRef.current = event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1;
-    setLoading(true);
-    resetTurnstile();
-  }
-
-  async function startDownload(turnstileToken: string, language: CvLanguage, openInNewTab: boolean) {
-    try {
-      const params = new URLSearchParams({ lang: language, cf_turnstile_token: turnstileToken });
-      const url = `/curriculum.pdf?${params}`;
-
-      if (openInNewTab) {
-        window.open(url, "_blank", "noopener,noreferrer");
-        return;
-      }
-
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`Error ${res.status}`);
-
-      const blob = await res.blob();
-      downloadBlob(blob, res);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function downloadBlob(blob: Blob, res: Response) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const disposition = res.headers.get("Content-Disposition") ?? "";
-    const match = disposition.match(/filename\*?=(?:UTF-8'')?([^;]+)/i);
-    a.href = url;
-    a.download = match ? decodeURIComponent(match[1].trim()) : "curriculum.pdf";
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
+/**
+ * Descarga directa del CV en un clic. El español es la acción principal y el
+ * inglés queda como enlace secundario; sin diálogo ni selector intermedio.
+ */
+export function CvDownloadButton({
+  label,
+  shortLabel = label,
+  className,
+  variant = "outline",
+  showEnglish = true,
+}: CvDownloadButtonProps) {
   return (
-    <>
-      <AlertDialog open={loading}>
-        <AlertDialogContent size="sm">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Verificación de seguridad</AlertDialogTitle>
-            <AlertDialogDescription>Confirma que eres humano para continuar con la descarga.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="flex justify-center">{turnstileWidget}</div>
-        </AlertDialogContent>
-      </AlertDialog>
-      <DropdownMenu>
-        <DropdownMenuTrigger className={cn(buttonVariants({ variant }), className)} disabled={loading}>
-          <Download className="h-4 w-4" />
-          <span className="ml-2">{loading ? "Descargando" : label}</span>
-          {loading ? (
-            <span className="ml-3 inline-flex h-5 w-5 items-center justify-center">
-              <CircularProgress progress={null} />
-            </span>
-          ) : (
-            <ChevronDownIcon className="ml-1.5 h-3.5 w-3.5 opacity-80" aria-hidden />
-          )}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-44">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Idioma del CV</DropdownMenuLabel>
-            {LANGUAGES.map((language) => (
-              <DropdownMenuItem
-                key={language.value}
-                onClick={(event) => handleDownload(language.value, event)}
-                onAuxClick={(event) => handleDownload(language.value, event)}
-                className="justify-between text-sm"
-              >
-                {language.label}
-                <span className="text-muted-foreground font-mono text-[11px]">{language.hint}</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </>
+    <span className="inline-flex items-stretch">
+      <a
+        href={`${CURRICULUM_URL}?lang=es`}
+        download="CV-David-Brito-ES.pdf"
+        className={cn(
+          "pressable focus-visible:ring-ring inline-flex items-center justify-center gap-2 rounded-none text-sm font-medium focus-visible:ring-1 focus-visible:ring-offset-2 focus-visible:outline-none",
+          variant === "default"
+            ? "bg-primary text-primary-foreground hover:bg-primary/85"
+            : "border-border text-foreground hover:border-primary hover:text-primary border",
+          className,
+        )}
+      >
+        <DownloadIcon className="h-4 w-4" aria-hidden />
+        <span className="sm:hidden">{shortLabel}</span>
+        <span className="hidden sm:inline">{label}</span>
+      </a>
+      {showEnglish ? (
+        <a
+          href={`${CURRICULUM_URL}?lang=en`}
+          download="CV-David-Brito-EN.pdf"
+          aria-label="Descargar CV en inglés"
+          title="CV en inglés"
+          className="pressable text-muted-foreground hover:text-primary focus-visible:ring-ring inline-flex items-center px-2 font-mono text-[11px] tracking-[0.12em] uppercase focus-visible:ring-1 focus-visible:outline-none"
+        >
+          EN
+        </a>
+      ) : null}
+    </span>
   );
 }

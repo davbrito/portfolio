@@ -1,7 +1,11 @@
 import { validateTurnstileToken } from "@/lib/captcha";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { getStorageObject } from "@/lib/storage";
 import { createFileRoute } from "@tanstack/react-router";
 import Negotiator from "negotiator";
+
+const CURRICULUM_RATE_LIMIT = 20;
+const CURRICULUM_RATE_WINDOW_MS = 10 * 60 * 1000;
 
 const CURRICULUM_KEYS = {
   en: "current/cv-david-brito-en.pdf",
@@ -26,27 +30,45 @@ export const Route = createFileRoute("/curriculum.pdf")({
     handlers: {
       async GET({ request, context }) {
         const { searchParams } = new URL(request.url);
-        const token = searchParams.get("cf_turnstile_token");
-        if (!token) return new Response("Access denied.", { status: 403 });
 
-        const verification = await validateTurnstileToken(token, context.ip);
-        if (!verification.success) return new Response("Access denied.", { status: 403 });
+        const ip = context.ip ?? "unknown";
+        const rate = await checkRateLimit(
+          context.db,
+          `curriculum:${ip}`,
+          CURRICULUM_RATE_LIMIT,
+          CURRICULUM_RATE_WINDOW_MS,
+        );
+        if (!rate.allowed) {
+          return new Response("Demasiadas descargas. Intenta nuevamente en unos minutos.", {
+            status: 429,
+            headers: { "Retry-After": String(rate.retryAfterSeconds) },
+          });
+        }
+
+        // Turnstile sigue siendo opcional: si el cliente envía un token lo
+        // verificamos; el enlace directo queda protegido por el límite por IP.
+        const token = searchParams.get("cf_turnstile_token");
+        if (token) {
+          const verification = await validateTurnstileToken(token, context.ip).catch(() => ({ success: false }));
+          if (!verification.success) return new Response("Access denied.", { status: 403 });
+        }
 
         const key = pickCurriculumKey(searchParams.get("lang"), request.headers.get("accept-language"));
+        const language = key === CURRICULUM_KEYS.en ? "EN" : "ES";
 
         const upstream = await getStorageObject(key);
         if (!upstream.ok || !upstream.body) {
           return new Response("Curriculum not available.", { status: 502 });
         }
 
-        const filename = key.split("/").pop() ?? "curriculum.pdf";
+        const filename = `CV-David-Brito-${language}.pdf`;
         const contentLength = upstream.headers.get("Content-Length");
 
         return new Response(upstream.body, {
           headers: {
             "Content-Type": "application/pdf",
             ...(contentLength ? { "Content-Length": contentLength } : {}),
-            "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(filename)}`,
+            "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`,
           },
         });
       },
