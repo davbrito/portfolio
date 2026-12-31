@@ -15,7 +15,7 @@ interface ContactFormProps {
 }
 
 const fieldClass =
-  "h-9 rounded-none border-border bg-background/60 font-mono text-xs text-foreground placeholder:text-muted-foreground/80 focus-visible:border-primary focus-visible:ring-primary/30";
+  "h-9 rounded-none border-border bg-background/60 font-mono text-base sm:text-xs text-foreground placeholder:text-muted-foreground/80 focus-visible:border-primary focus-visible:ring-primary/30";
 
 function TerminalField({
   id,
@@ -38,7 +38,7 @@ function TerminalField({
       </label>
       {children}
       {error ? (
-        <Mono className="text-destructive" role="alert">
+        <Mono id={`${id}-error`} className="text-destructive" role="alert">
           err · {error}
         </Mono>
       ) : null}
@@ -89,8 +89,8 @@ export default function ContactForm({ profileId }: ContactFormProps) {
           ¿Tienes una vacante, un proyecto o simplemente quieres conversar?
         </p>
         <p className="text-muted-foreground mt-3 text-sm leading-relaxed text-pretty">
-          Los mensajes llegan directamente a mi bandeja. Cuéntame el rol o el contexto y te respondo personalmente con
-          una lectura honesta de cómo puedo aportar.
+          Tu mensaje queda registrado en mi panel de contacto. Cuéntame el rol o el contexto y te respondo personalmente
+          por correo.
         </p>
 
         <dl className="border-border divide-border mt-6 divide-y border-y">
@@ -99,7 +99,7 @@ export default function ContactForm({ profileId }: ContactFormProps) {
               <Mono className="text-muted-foreground">Respuesta</Mono>
             </dt>
             <dd>
-              <Mono className="text-foreground">Correo directo</Mono>
+              <Mono className="text-foreground">Por correo</Mono>
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">
@@ -127,7 +127,7 @@ export default function ContactForm({ profileId }: ContactFormProps) {
             title="Formulario de contacto"
             meta={
               <span className="inline-flex items-center gap-2">
-                <StatusDot label={`Estado del canal: ${status}`} />
+                <StatusDot label={`Estado del canal: ${status}`} idle={status === "En espera"} />
                 <span className="ml-2.5">{status}</span>
               </span>
             }
@@ -165,8 +165,10 @@ export default function ContactForm({ profileId }: ContactFormProps) {
               <TerminalField id="contact-name" label="Nombre" error={errors.name?.message}>
                 <Input
                   id="contact-name"
+                  autoComplete="name"
                   placeholder="Pedro Pérez"
                   aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? "contact-name-error" : undefined}
                   className={fieldClass}
                   {...bind("name")}
                 />
@@ -174,8 +176,11 @@ export default function ContactForm({ profileId }: ContactFormProps) {
               <TerminalField id="contact-email" label="Email" error={errors.email?.message}>
                 <Input
                   id="contact-email"
+                  type="email"
+                  autoComplete="email"
                   placeholder="pepe@ejemplo.com"
                   aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? "contact-email-error" : undefined}
                   className={fieldClass}
                   {...bind("email")}
                 />
@@ -188,6 +193,7 @@ export default function ContactForm({ profileId }: ContactFormProps) {
                 placeholder="Arquitectura, producto, colaboración…"
                 autoComplete="off"
                 aria-invalid={!!errors.subject}
+                aria-describedby={errors.subject ? "contact-subject-error" : undefined}
                 className={fieldClass}
                 {...bind("subject")}
               />
@@ -199,6 +205,7 @@ export default function ContactForm({ profileId }: ContactFormProps) {
                 placeholder="Contexto, alcance y restricciones del proyecto…"
                 rows={5}
                 aria-invalid={!!errors.message}
+                aria-describedby={errors.message ? "contact-message-error" : undefined}
                 className={cn(fieldClass, "h-auto min-h-32 py-2 leading-relaxed")}
                 {...bind("message")}
               />
