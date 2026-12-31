@@ -32,9 +32,13 @@ function Index() {
   const { data } = Route.useLoaderData();
 
   useEffect(() => {
-    requestIdleCallback(() => {
-      setupObfuscatedLinks(data.obKey);
-    });
+    const run = () => setupObfuscatedLinks(data.obKey);
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(run);
+      return () => cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(run, 0);
+    return () => window.clearTimeout(id);
   }, [data.obKey]);
 
   return <LandingPage data={data} />;
