@@ -204,6 +204,11 @@
   animation: ticker-scroll 48s linear infinite;
 }
 
+.ticker-track:hover,
+.ticker-track:focus-within {
+  animation-play-state: paused;
+}
+
 .ticker-mask {
   mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
 }
@@ -251,6 +256,15 @@
 
 .tech-reveal[data-reveal="shown"] {
   animation: tech-reveal 0.45s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@media print {
+  .tech-reveal,
+  .tech-reveal[data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
