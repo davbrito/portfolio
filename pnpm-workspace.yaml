@@ -26,6 +26,7 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/typescript-estree@8.76.0'
   - '@typescript-eslint/utils@8.76.0'
   - '@typescript-eslint/visitor-keys@8.76.0'
+  - nitro@3.0.26123000
   - prettier@3.10.3
   - react-dropzone@20.2.3
   - typescript-eslint@8.76.0
