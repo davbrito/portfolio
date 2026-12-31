@@ -63,9 +63,11 @@ function ProjectCard({ project, index, featured }: { project: Project; index: nu
         >
           {project.title}
         </h3>
-        <p className="text-muted-foreground mt-3 max-w-2xl text-[15px] leading-relaxed text-pretty">
-          {project.description}
-        </p>
+        {project.description ? (
+          <p className="text-muted-foreground mt-3 max-w-2xl text-[15px] leading-relaxed text-pretty">
+            {project.description}
+          </p>
+        ) : null}
 
         {tags.length > 0 ? (
           <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Tecnologías">
@@ -119,7 +121,7 @@ export default function Projects({ projects }: Props) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid items-start gap-6 lg:grid-cols-2">
       {projects.map((project, index) => (
         <ProjectCard key={project.id} project={project} index={index} featured={index === 0} />
       ))}
