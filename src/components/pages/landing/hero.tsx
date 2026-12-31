@@ -84,19 +84,21 @@ export function Hero({ socialLinks, profile, stats }: HeroProps) {
             </a>
 
             <div className="flex items-center gap-2 sm:ml-2">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="pressable text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-11 w-11 items-center justify-center focus-visible:ring-1 focus-visible:outline-none"
-                  {...(link.obfuscated ? { "data-ob": link.obfuscationTarget } : {})}
-                  aria-label={link.label}
-                >
-                  {icons[link.icon]("h-5 w-5")}
-                </a>
-              ))}
+              {socialLinks.map((link) => {
+                const isExternal = !link.href.startsWith("mailto:") && link.obfuscationTarget !== "email";
+                return (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    {...(isExternal ? { target: "_blank", rel: "noreferrer" } : {})}
+                    className="pressable text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-11 w-11 items-center justify-center focus-visible:ring-1 focus-visible:outline-none"
+                    {...(link.obfuscated ? { "data-ob": link.obfuscationTarget } : {})}
+                    aria-label={link.label}
+                  >
+                    {icons[link.icon]("h-5 w-5")}
+                  </a>
+                );
+              })}
             </div>
           </div>
         </div>

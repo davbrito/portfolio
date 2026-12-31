@@ -31,19 +31,21 @@ export default function LandingFooter({ socialLinks, name }: Props) {
                 variant="default"
                 className="pressable bg-primary text-primary-foreground hover:bg-primary/85 h-11 rounded-none px-5 text-sm font-semibold"
               />
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="pressable border-border text-foreground hover:border-primary hover:text-primary inline-flex h-11 items-center gap-2 border px-4 text-sm font-medium"
-                  {...(link.obfuscated ? { "data-ob": link.obfuscationTarget } : {})}
-                >
-                  {icons[link.icon]("h-4 w-4")}
-                  {link.label}
-                </a>
-              ))}
+              {socialLinks.map((link) => {
+                const isExternal = !link.href.startsWith("mailto:") && link.obfuscationTarget !== "email";
+                return (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    {...(isExternal ? { target: "_blank", rel: "noreferrer" } : {})}
+                    className="pressable border-border text-foreground hover:border-primary hover:text-primary inline-flex h-11 items-center gap-2 border px-4 text-sm font-medium"
+                    {...(link.obfuscated ? { "data-ob": link.obfuscationTarget } : {})}
+                  >
+                    {icons[link.icon]("h-4 w-4")}
+                    {link.label}
+                  </a>
+                );
+              })}
             </div>
           </div>
 
