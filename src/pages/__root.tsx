@@ -13,11 +13,6 @@ export const Route = createRootRoute({
         name: "viewport",
         content: "width=device-width, initial-scale=1",
       },
-      {
-        name: "description",
-        content:
-          "Portafolio profesional - Desarrollador fullstack con experiencia en TypeScript, React, Node.js y más. Explora mis proyectos, habilidades y experiencia profesional.",
-      },
       { title: "Portafolio" },
     ],
     links: [

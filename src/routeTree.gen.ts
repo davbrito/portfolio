@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './pages/__root'
 import { Route as IndexRouteImport } from './pages/index'
 import { Route as AdminRouteRouteImport } from './pages/admin/route'
 import { Route as CurriculumDotpdfRouteImport } from './pages/curriculum[.]pdf'
+import { Route as RobotsDottxtRouteImport } from './pages/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './pages/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './pages/admin/index'
 import { Route as AuthPathRouteImport } from './pages/auth/$path'
 import { Route as ApiAdminExportProfileDotyamlRouteImport } from './pages/api/admin/export-profile[.]yaml'
@@ -31,6 +33,16 @@ const AdminRouteRoute = AdminRouteRouteImport.update({
 const CurriculumDotpdfRoute = CurriculumDotpdfRouteImport.update({
   id: '/curriculum.pdf',
   path: '/curriculum.pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -64,6 +76,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/curriculum.pdf': typeof CurriculumDotpdfRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/auth/$path': typeof AuthPathRoute
   '/admin/': typeof AdminIndexRoute
   '/api/admin/export-profile.yaml': typeof ApiAdminExportProfileDotyamlRoute
@@ -73,6 +87,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/curriculum.pdf': typeof CurriculumDotpdfRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/auth/$path': typeof AuthPathRoute
   '/admin': typeof AdminIndexRoute
   '/api/admin/export-profile.yaml': typeof ApiAdminExportProfileDotyamlRoute
@@ -84,6 +100,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/curriculum.pdf': typeof CurriculumDotpdfRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/auth/$path': typeof AuthPathRoute
   '/admin/': typeof AdminIndexRoute
   '/api/admin/export-profile.yaml': typeof ApiAdminExportProfileDotyamlRoute
@@ -96,6 +114,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/curriculum.pdf'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/auth/$path'
     | '/admin/'
     | '/api/admin/export-profile.yaml'
@@ -105,6 +125,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/curriculum.pdf'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/auth/$path'
     | '/admin'
     | '/api/admin/export-profile.yaml'
@@ -115,6 +137,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/curriculum.pdf'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/auth/$path'
     | '/admin/'
     | '/api/admin/export-profile.yaml'
@@ -126,6 +150,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   CurriculumDotpdfRoute: typeof CurriculumDotpdfRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AuthPathRoute: typeof AuthPathRoute
   ApiAdminExportProfileDotyamlRoute: typeof ApiAdminExportProfileDotyamlRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -153,6 +179,20 @@ declare module '@tanstack/react-router' {
       path: '/curriculum.pdf'
       fullPath: '/curriculum.pdf'
       preLoaderRoute: typeof CurriculumDotpdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -209,6 +249,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   CurriculumDotpdfRoute: CurriculumDotpdfRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   AuthPathRoute: AuthPathRoute,
   ApiAdminExportProfileDotyamlRoute: ApiAdminExportProfileDotyamlRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

@@ -1,4 +1,5 @@
 import type { IconName } from "@/components/icons";
+import { siteUrl } from "@/lib/server-env";
 import { createObfuscationKey, obfuscate, serializeObfuscationKey } from "@/lib/obfuscation";
 import { findProfile } from "@/service/profile";
 import { createServerFn } from "@tanstack/react-start";
@@ -37,6 +38,7 @@ export const getPortfolioData = createServerFn().handler(async () => {
   }
 
   return {
+    siteUrl,
     obKey: await serializeObfuscationKey(obKey),
     profile: profile,
     experience: experiences,

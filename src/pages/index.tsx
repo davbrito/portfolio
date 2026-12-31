@@ -9,13 +9,41 @@ export const Route = createFileRoute("/")({
   ssr: true,
 
   head: ({ loaderData }) => {
-    const title = loaderData ? `${loaderData.data.profile.name} - ${loaderData.data.profile.title}` : "Portfolio";
+    if (!loaderData) {
+      return getMeta({ title: "Portafolio" });
+    }
 
-    return {
-      meta: getMeta({
-        title,
-      }),
-    };
+    const { profile, siteUrl } = loaderData.data;
+    const canonicalBase = siteUrl.replace(/\/$/, "");
+    const title = `${profile.name} — ${profile.title}`;
+    const description =
+      profile.brief || `${profile.title} con ${profile.experience} de experiencia. ${profile.description}`.trim();
+    const url = `${canonicalBase}/`;
+    const image = `${canonicalBase}/og-image.png`;
+
+    const sameAs = [profile.githubUrl, profile.linkedinUrl].filter((value): value is string => Boolean(value));
+
+    return getMeta({
+      title,
+      description,
+      url,
+      image,
+      imageAlt: `${profile.name} — ${profile.title}`,
+      type: "profile",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: profile.name,
+        jobTitle: profile.title,
+        description: profile.brief || profile.description,
+        url,
+        image,
+        // El email no va en JSON-LD: en la página se publica ofuscado para evitar spam.
+        address: profile.location ? { "@type": "PostalAddress", addressLocality: profile.location } : undefined,
+        sameAs,
+        knowsAbout: loaderData.data.technologies.flatMap((group) => group.skills.map((skill) => skill.name)),
+      },
+    });
   },
   loader: async () => {
     const data = await getPortfolioData();
