@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { ReauthenticationAction } from "../../reauthentication";
 
 export type LinkedAccountProps = {
-  account?: Account;
+  account?: Account | undefined;
   canUnlink?: boolean;
   provider: AuthSocialProvider | (string & Record<never, never>);
 };
@@ -83,7 +83,7 @@ export function LinkedAccount({ account, canUnlink = true, provider }: LinkedAcc
     <>
       <Item>
         <ItemMedia variant="icon" className={cn(!account && "opacity-50")}>
-          {providerIcon ? providerIcon : <Plug />}
+          {providerIcon || <Plug />}
         </ItemMedia>
         <ItemContent>
           <ItemTitle>{providerName}</ItemTitle>

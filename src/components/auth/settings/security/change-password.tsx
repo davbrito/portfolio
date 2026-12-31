@@ -32,7 +32,7 @@ import { OpenEmailButton } from "../../open-email-button";
 import { PasswordStrengthMeter } from "../../password-strength-meter";
 
 export type ChangePasswordProps = {
-  className?: string;
+  className?: string | undefined;
 };
 
 /**
@@ -65,7 +65,7 @@ export function ChangePassword({ className }: ChangePasswordProps) {
   );
 }
 
-function SetPassword({ className }: { className?: string }) {
+function SetPassword({ className }: { className?: string | undefined }) {
   const { authClient, basePaths, baseURL, localization, navigate, plugins, redirectTo, viewPaths } =
     useAuth<EmailOtpAuthClient>();
   const emailOtp = plugins.find(
@@ -157,7 +157,7 @@ function ChangePasswordForm({
   localization,
   session,
 }: {
-  className?: string;
+  className?: string | undefined;
   emailAndPassword: ReturnType<typeof useAuth>["emailAndPassword"];
   localization: ReturnType<typeof useAuth>["localization"];
   session: ReturnType<typeof useSession>["data"];

@@ -60,8 +60,10 @@ export function OpenEmailButton({ email, className, variant }: OpenEmailButtonPr
         </TooltipTrigger>
         <TooltipContent sideOffset={8} className="flex-col items-center gap-2 p-3">
           <svg viewBox={`0 0 ${qrCode.size} ${qrCode.size}`} aria-hidden="true" focusable="false" className="size-40">
+            {/* oxlint-disable shadcn/no-raw-colors -- QR codes need black modules on a white field to scan in any theme. */}
             <path fill="white" d={`M0 0h${qrCode.size}v${qrCode.size}H0z`} />
             <path fill="black" d={qrCode.path} shapeRendering="crispEdges" />
+            {/* oxlint-enable shadcn/no-raw-colors */}
           </svg>
           <p className="max-w-40 text-center leading-snug">{scanLabel}</p>
         </TooltipContent>

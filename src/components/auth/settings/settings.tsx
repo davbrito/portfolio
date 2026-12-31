@@ -57,10 +57,11 @@ export function Settings({ className, view, path, hideNav }: SettingsProps) {
   return (
     <Tabs value={currentView} className={cn("w-full gap-4 md:gap-6", className)}>
       <div className={cn(hideNav && "hidden")}>
-        <TabsList aria-label={localization.settings.settings}>
+        <TabsList className="min-h-fit max-w-full flex-wrap gap-y-1" aria-label={localization.settings.settings}>
           <TabsTrigger
+            className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
             value="account"
-            className="gap-1"
+
             onClick={() => {
               navigate({
                 to: `${basePaths.settings}/${viewPaths.settings.account}`,
@@ -73,8 +74,9 @@ export function Settings({ className, view, path, hideNav }: SettingsProps) {
           </TabsTrigger>
 
           <TabsTrigger
+            className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
             value="security"
-            className="gap-1"
+
             onClick={() => {
               navigate({
                 to: `${basePaths.settings}/${viewPaths.settings.security}`,
@@ -90,9 +92,10 @@ export function Settings({ className, view, path, hideNav }: SettingsProps) {
             (plugin) =>
               plugin.settingsTabs?.map((settingsTab) => (
                 <TabsTrigger
+                  className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
                   key={`${plugin.id}-${settingsTab.view}`}
                   value={settingsTab.view}
-                  className="gap-1"
+
                   onClick={() => {
                     navigate({
                       to: `${basePaths.settings}/${plugin.viewPaths?.settings?.[settingsTab.view]}`,

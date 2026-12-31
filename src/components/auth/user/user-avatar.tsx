@@ -9,14 +9,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 export type UserAvatarProps = {
-  className?: string;
-  fallback?: ReactNode;
-  isPending?: boolean;
+  className?: string | undefined;
+  fallback?: ReactNode | undefined;
+  isPending?: boolean | undefined;
   /** @remarks `User` */
-  user?: Partial<User> & {
-    username?: string | null;
-    displayUsername?: string | null;
-  };
+  user?:
+    | (Partial<User> & {
+        username?: string | null | undefined;
+        displayUsername?: string | null | undefined;
+      })
+    | undefined;
 };
 
 /**
@@ -51,7 +53,10 @@ export function UserAvatar({ className, user, isPending, fallback }: UserAvatarP
         alt={resolvedUser?.displayUsername || resolvedUser?.name || resolvedUser?.email}
       />
 
-      <AvatarFallback className="text-muted-foreground!">
+      <AvatarFallback
+        // oxlint-disable-next-line better-tailwindcss/no-restricted-classes -- DropdownMenuItem focus:**:text-accent-foreground would recolor the fallback.
+        className="text-muted-foreground!"
+      >
         {fallback || initials || <User2 className="size-4" />}
       </AvatarFallback>
     </Avatar>

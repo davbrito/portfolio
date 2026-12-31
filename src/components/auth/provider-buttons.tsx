@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 import { ProviderButton } from "./provider-button";
 
 export type ProviderButtonsProps = {
-  socialLayout?: SocialLayout;
-  view?: AuthView;
+  socialLayout?: SocialLayout | undefined;
+  view?: AuthView | undefined;
 };
 
 export type SocialLayout = "auto" | "horizontal" | "vertical" | "grid";

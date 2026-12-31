@@ -1,5 +1,6 @@
 "use client";
 
+import type { AuthConfig } from "@better-auth-ui/core";
 import type { MultiSessionAuthClient } from "@better-auth-ui/core/plugins/multi-session";
 import { useAuth, useSession } from "@better-auth-ui/react";
 import { useSetActiveSession } from "@better-auth-ui/react/plugins/multi-session";
@@ -53,22 +54,12 @@ export type UserButtonProps = {
   hideSettings?: boolean;
 };
 
-function renderUserLink(
-  link: UserButtonLink | ReactElement,
-  navigate: (options: { to: string; replace?: boolean }) => void,
-  fallbackKey: string,
-): ReactNode {
+function renderUserLink(link: UserButtonLink | ReactElement, Link: AuthConfig["Link"], fallbackKey: string): ReactNode {
   if (isValidElement(link)) return link;
 
   const { label, href, icon, variant } = link;
   return (
-    <DropdownMenuItem
-      key={fallbackKey}
-      variant={variant}
-      onClick={() => {
-        navigate({ to: href });
-      }}
-    >
+    <DropdownMenuItem key={fallbackKey} {...(variant !== undefined && { variant })} render={<Link href={href} />}>
       {icon}
       {label}
     </DropdownMenuItem>
@@ -101,7 +92,7 @@ export function UserButton({
   links,
   hideSettings = false,
 }: UserButtonProps) {
-  const { authClient, basePaths, viewPaths, localization, plugins, navigate } = useAuth<MultiSessionAuthClient>();
+  const { authClient, basePaths, viewPaths, localization, plugins, Link } = useAuth<MultiSessionAuthClient>();
 
   const { isPending: settingActiveSession } = useSetActiveSession(authClient);
   const { data: session, isPending: sessionPending } = useSession(authClient);
@@ -112,7 +103,7 @@ export function UserButton({
       if (visibility === "authenticated" && !session) return [];
       if (visibility === "unauthenticated" && session) return [];
     }
-    return [renderUserLink(link, navigate, `user-button-link-${index.toString()}`)];
+    return [renderUserLink(link, Link, `user-button-link-${index.toString()}`)];
   });
 
   // Whether anything renders between the user info label and the
@@ -152,9 +143,9 @@ export function UserButton({
 
       <DropdownMenuContent
         className="max-w-[48svw] min-w-40 md:min-w-56"
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
+        {...(side !== undefined && { side })}
+        {...(sideOffset !== undefined && { sideOffset })}
+        {...(align !== undefined && { align })}
       >
         {session && (
           <>
@@ -173,13 +164,7 @@ export function UserButton({
             {userLinks}
 
             {!hideSettings && (
-              <DropdownMenuItem
-                onClick={() => {
-                  navigate({
-                    to: `${basePaths.settings}/${viewPaths.settings.account}`,
-                  });
-                }}
-              >
+              <DropdownMenuItem render={<Link href={`${basePaths.settings}/${viewPaths.settings.account}`} />}>
                 <Settings className="text-muted-foreground" />
 
                 {localization.settings.settings}
@@ -192,13 +177,7 @@ export function UserButton({
 
             <DropdownMenuSeparator />
 
-            <DropdownMenuItem
-              onClick={() => {
-                navigate({
-                  to: `${basePaths.auth}/${viewPaths.auth.signOut}`,
-                });
-              }}
-            >
+            <DropdownMenuItem render={<Link href={`${basePaths.auth}/${viewPaths.auth.signOut}`} />}>
               <LogOut className="text-muted-foreground" />
 
               {localization.auth.signOut}
@@ -208,25 +187,13 @@ export function UserButton({
           <>
             {userLinks}
 
-            <DropdownMenuItem
-              onClick={() => {
-                navigate({
-                  to: `${basePaths.auth}/${viewPaths.auth.signIn}`,
-                });
-              }}
-            >
+            <DropdownMenuItem render={<Link href={`${basePaths.auth}/${viewPaths.auth.signIn}`} />}>
               <LogIn className="text-muted-foreground" />
 
               {localization.auth.signIn}
             </DropdownMenuItem>
 
-            <DropdownMenuItem
-              onClick={() => {
-                navigate({
-                  to: `${basePaths.auth}/${viewPaths.auth.signUp}`,
-                });
-              }}
-            >
+            <DropdownMenuItem render={<Link href={`${basePaths.auth}/${viewPaths.auth.signUp}`} />}>
               <UserPlus2 className="text-muted-foreground" />
 
               {localization.auth.signUp}

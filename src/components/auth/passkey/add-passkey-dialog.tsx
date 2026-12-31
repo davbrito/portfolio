@@ -1,4 +1,4 @@
-import { isReauthenticationRequiredError } from "@better-auth-ui/core";
+import { getAuthErrorBodyMessage, isReauthenticationRequiredError } from "@better-auth-ui/core";
 import type { AddPasskeyParams, PasskeyAuthClient } from "@better-auth-ui/core/plugins/passkey";
 import { useAuth, useAuthPlugin } from "@better-auth-ui/react";
 import { useAddPasskey } from "@better-auth-ui/react/plugins/passkey";
@@ -102,9 +102,7 @@ export function AddPasskeyDialog({ open, onOpenChange }: AddPasskeyDialogProps) 
                       }}
                       aria-invalid={addPasskey.isError}
                     />
-                    {addPasskey.error && (
-                      <FieldError>{addPasskey.error.error?.message ?? addPasskey.error.message}</FieldError>
-                    )}
+                    {addPasskey.error && <FieldError>{getAuthErrorBodyMessage(addPasskey.error)}</FieldError>}
                   </Field>
                 )}
               </form.AppField>
