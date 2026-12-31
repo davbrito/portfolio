@@ -16,9 +16,9 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Portfalio profesional - Desarrollador fullstack con experiencia en TypeScript, React, Node.js y más. Explora mis proyectos, habilidades y experiencia profesional.",
+          "Portfolio profesional - Desarrollador fullstack con experiencia en TypeScript, React, Node.js y más. Explora mis proyectos, habilidades y experiencia profesional.",
       },
-      { title: "Portfalio" },
+      { title: "Portfolio" },
     ],
     links: [
       {
