@@ -4,13 +4,15 @@ import { useRef, useState } from "react";
 
 interface UseTurnstileOptions {
   appearance?: AppearanceMode;
+  /** Clases para el contenedor del widget (p. ej. posicionarlo fuera del flujo). */
+  className?: string;
   /** Called every time the widget resolves a token (including automatically, on mount/reset). */
   onSuccess?: (token: string) => void;
   /** Called when the widget fails to validate (network error or challenge failure). */
   onError?: () => void;
 }
 
-export function useTurnstile({ onSuccess, onError, appearance }: UseTurnstileOptions = {}) {
+export function useTurnstile({ onSuccess, onError, appearance, className }: UseTurnstileOptions = {}) {
   const ref = useRef<TurnstileInstance>(null);
   const [needsInteraction, setNeedsInteraction] = useState(false);
 
@@ -23,6 +25,7 @@ export function useTurnstile({ onSuccess, onError, appearance }: UseTurnstileOpt
   const widget = (
     <Turnstile
       ref={ref}
+      className={className}
       siteKey={CF_TURNSTILE_SITE_KEY}
       onSuccess={onSuccess}
       onError={(error) => {

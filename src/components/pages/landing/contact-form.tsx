@@ -78,7 +78,14 @@ export default function ContactForm({ profileId }: ContactFormProps) {
       },
     };
   };
-  const { widget: turnstileWidget, getToken: getTurnstileToken } = useTurnstile({ appearance: "interaction-only" });
+  const {
+    widget: turnstileWidget,
+    getToken: getTurnstileToken,
+    reset: resetTurnstile,
+  } = useTurnstile({
+    appearance: "interaction-only",
+    className: "fixed right-4 bottom-4 z-50",
+  });
 
   const status = isSubmitting ? "Transmitiendo" : error ? "Error" : isSubmitSuccessful ? "Entregado" : "En espera";
 
@@ -137,27 +144,34 @@ export default function ContactForm({ profileId }: ContactFormProps) {
             className="space-y-4 px-4 py-4"
             id="contact-form"
             onSubmit={handleSubmit(async (data) => {
+              form.clearErrors();
               try {
                 const turnstileToken = await getTurnstileToken();
-                await contactFormAction({ data: { ...data, profileId, turnstileToken } });
+                const result = await contactFormAction({ data: { ...data, profileId, turnstileToken } });
+
+                if (!result.success) {
+                  for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
+                    if (!message) continue;
+                    setError(field as "name" | "email" | "subject" | "message", { type: "server", message });
+                  }
+                  if (result.formError) {
+                    setError("root", { type: "server", message: result.formError });
+                  }
+                  resetTurnstile();
+                  return;
+                }
+
                 form.setValue("name", "");
                 form.setValue("email", "");
                 form.setValue("subject", "");
                 form.setValue("message", "");
-              } catch (error: any) {
-                if (error.message[0] === "[") {
-                  try {
-                    const issues = JSON.parse(error.message) as any[];
-                    issues.forEach((issue) => {
-                      setError(issue.path.join(".") as any, { type: "server", message: issue.message });
-                    });
-                    return;
-                  } catch {
-                    //
-                  }
-                }
-
-                setError("root", { type: "server", message: error.message });
+                resetTurnstile();
+              } catch (submitError) {
+                resetTurnstile();
+                setError("root", {
+                  type: "server",
+                  message: submitError instanceof Error ? submitError.message : "No se pudo enviar el mensaje.",
+                });
               }
             })}
           >
