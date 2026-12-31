@@ -43,6 +43,14 @@
   animation: fade-in 0.9s ease both;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-blink,
+  .animate-fade-in-up,
+  .animate-fade-in {
+    animation: none;
+  }
+}
+
 /* ============================================================
    CSS Scroll-driven Animations (Scroll Timeline)
    ============================================================ */
@@ -65,5 +73,12 @@
   .scroll-progress-bar {
     animation: scroll-progress-grow linear both;
     animation-timeline: scroll(root);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress-bar {
+    animation: none;
+    transform: scaleX(0);
   }
 }

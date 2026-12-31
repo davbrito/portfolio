@@ -205,7 +205,8 @@
 }
 
 .ticker-track:hover,
-.ticker-track:focus-within {
+.ticker-track:focus-within,
+.ticker-track.ticker-paused {
   animation-play-state: paused;
 }
 
@@ -265,6 +266,27 @@
     transform: none;
     animation: none;
   }
+
+  .landing-shell {
+    --background: white;
+    --foreground: black;
+    --card: white;
+    --card-foreground: black;
+    --muted-foreground: #333;
+    --border: #ccc;
+    --primary: #005f7a;
+    --primary-foreground: white;
+    color-scheme: light;
+    background: white;
+    color: black;
+  }
+
+  .blueprint-grid,
+  .hero-glow,
+  .ticker-control,
+  .scroll-progress-bar {
+    display: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -279,6 +301,10 @@
   .tech-reveal {
     opacity: 1;
     transform: none;
+  }
+
+  .ticker-control {
+    display: none;
   }
 }
 
