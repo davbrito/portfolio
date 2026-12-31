@@ -1,6 +1,6 @@
 import { CvDownloadButton } from "@/components/pages/landing/cv-download";
-import { Mono, StatusDot } from "@/components/pages/landing/primitives";
 import type { Profile } from "@/data/portfolio";
+import { MenuIcon } from "lucide-react";
 
 interface NavItem {
   href: string;
@@ -46,34 +46,38 @@ export function TelemetryBar({ navItems, profile }: { navItems: NavItem[]; profi
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-4">
-          <span className="hidden items-center gap-2 lg:inline-flex">
-            <StatusDot label="Disponible para nuevas oportunidades" />
-            <Mono className="text-primary ml-1.5">Disponible</Mono>
-          </span>
+        <div className="flex shrink-0 items-center gap-2">
           <CvDownloadButton
             label="Descargar CV"
+            shortLabel="CV"
             variant="default"
-            className="pressable bg-primary text-primary-foreground hover:bg-primary/85 h-9 rounded-none px-3 text-sm font-medium"
+            className="bg-primary text-primary-foreground hover:bg-primary/85 h-9 rounded-none px-3 text-sm font-medium"
           />
+          <details className="group relative md:hidden">
+            <summary
+              aria-label="Abrir menú de navegación"
+              className="border-border text-foreground hover:border-primary hover:text-primary inline-flex h-9 w-9 cursor-pointer list-none items-center justify-center border focus-visible:ring-1 focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+            >
+              <MenuIcon className="h-4 w-4" aria-hidden />
+            </summary>
+            <nav
+              aria-label="Secciones"
+              className="border-border bg-background absolute top-full right-0 mt-1 w-56 border shadow-lg"
+            >
+              {navItems.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+                  className="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring block px-4 py-2.5 text-sm focus-visible:ring-1 focus-visible:outline-none"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </details>
         </div>
       </div>
-
-      {/* Navegación compacta para móvil */}
-      <nav
-        aria-label="Secciones (móvil)"
-        className="border-border/60 flex scrollbar-none items-center gap-1 overflow-x-auto border-t px-2 md:hidden"
-      >
-        {navItems.map((item) => (
-          <a
-            key={item.href}
-            href={item.href}
-            className="text-muted-foreground hover:text-foreground shrink-0 px-2.5 py-2 text-xs whitespace-nowrap"
-          >
-            {item.label}
-          </a>
-        ))}
-      </nav>
 
       {/* Progreso de lectura: 1px, acento eléctrico */}
       <div className="scroll-progress-bar bg-primary absolute inset-x-0 bottom-0 h-px origin-left" aria-hidden />
