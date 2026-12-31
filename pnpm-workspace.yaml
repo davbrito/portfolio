@@ -4,9 +4,9 @@ allowBuilds:
   workerd: true
 catalogs:
   better-auth:
-    '@better-auth/passkey': 1.7.30
-    better-auth: 1.7.30
-    '@better-auth/api-key': 1.7.30
+    '@better-auth/passkey': 1.7.32
+    better-auth: 1.7.32
+    '@better-auth/api-key': 1.7.32
   better-auth-ui:
     '@better-auth-ui/core': 1.7.37
     '@better-auth-ui/react': 1.7.37
