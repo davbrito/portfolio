@@ -1,6 +1,19 @@
 import * as z from "zod";
+import { PROJECT_STATUSES } from "@/lib/project-status";
+
+export { PROJECT_STATUS_LABELS, PROJECT_STATUSES, type ProjectStatus } from "@/lib/project-status";
 
 export const SKILL_LEVELS = ["Principiante", "Intermedio", "Avanzado", "Experto"] as const;
+
+const projectStatusSchema = z.enum(PROJECT_STATUSES, { error: "Estado de proyecto inválido" });
+
+const optionalText = (max: number, message: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, { error: message })
+    .nullish()
+    .transform((val) => val || "");
 
 const skillLevelSchema = z
   .string()
@@ -62,6 +75,11 @@ const projectItemSchema = z.object({
     .trim()
     .nullish()
     .transform((val) => val || ""),
+  problem: optionalText(600, "El problema es muy largo"),
+  role: optionalText(600, "El rol es muy largo"),
+  result: optionalText(600, "El resultado es muy largo"),
+  status: projectStatusSchema.default("open-source"),
+  featured: z.boolean().default(false),
   url: z
     .string()
     .trim()
@@ -98,6 +116,7 @@ const projectItemSchema = z.object({
 
 export const profilePayloadSchema = z.object({
   active: z.boolean().default(false),
+  available: z.boolean().default(true),
   name: z
     .string()
     .trim()
@@ -197,6 +216,11 @@ export const storedSkillSchema = z.object({
 export const storedProjectSchema = z.object({
   title: z.string().default(""),
   description: z.string().default(""),
+  problem: z.string().nullable().default(null),
+  role: z.string().nullable().default(null),
+  result: z.string().nullable().default(null),
+  status: projectStatusSchema.nullable().default(null),
+  featured: z.boolean().default(false),
   url: z.string().nullable().default(null),
   repoUrl: z.string().nullable().default(null),
   image: z.string().nullable().default(null),
@@ -218,6 +242,7 @@ export const storedProfileDataSchema = z.object({
   linkedinUrl: z.string().nullable().default(null),
   email: z.string().nullable().default(null),
   active: z.boolean().default(false),
+  available: z.boolean().default(true),
   experiences: z.array(storedExperienceSchema).default([]),
   skills: z.array(storedSkillSchema).default([]),
   projects: z.array(storedProjectSchema).default([]),

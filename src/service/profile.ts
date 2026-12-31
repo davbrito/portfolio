@@ -109,6 +109,7 @@ export async function findProfile(userId?: string): Promise<ProfileWithRelations
     linkedinUrl: stored.linkedinUrl ?? null,
     email: stored.email ?? null,
     active: stored.active ?? false,
+    available: stored.available ?? true,
     experiences: (stored.experiences ?? []).map((exp, index) => ({
       id: `exp-${index}`,
       profileId: resolvedUserId,
@@ -130,6 +131,12 @@ export async function findProfile(userId?: string): Promise<ProfileWithRelations
       profileId: resolvedUserId,
       title: project.title ?? "",
       description: project.description ?? "",
+      problem: project.problem ?? "",
+      role: project.role ?? "",
+      result: project.result ?? "",
+      // El estado es un dato explícito del perfil; nunca se infiere de la URL.
+      status: project.status ?? "private",
+      featured: project.featured ?? false,
       url: project.url ?? null,
       repoUrl: project.repoUrl ?? null,
       image: project.image ?? null,
@@ -211,6 +218,11 @@ export async function upsertProfile(_userId: string, data: ProfilePayload) {
     cleanedProjects.push({
       title: project.title,
       description: project.description,
+      problem: project.problem || null,
+      role: project.role || null,
+      result: project.result || null,
+      status: project.status,
+      featured: project.featured,
       url: project.url || null,
       repoUrl: project.repoUrl || null,
       image,

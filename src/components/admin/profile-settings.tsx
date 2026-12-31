@@ -5,7 +5,14 @@ import { profileOptions, profileQueryKey, profileUpsertMutationOptions } from "#
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { profilePayloadSchema, SKILL_LEVELS, type ProfilePayloadInput } from "@/lib/validators/profile";
+import {
+  PROJECT_STATUS_LABELS,
+  PROJECT_STATUSES,
+  profilePayloadSchema,
+  SKILL_LEVELS,
+  type ProfilePayload,
+  type ProfilePayloadInput,
+} from "@/lib/validators/profile";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -82,7 +89,11 @@ export function ProfileSettings() {
     },
   });
 
-  const { handleSubmit, formState, register, setError, clearErrors, control, setValue } = useForm({
+  const { handleSubmit, formState, register, setError, clearErrors, control, setValue } = useForm<
+    ProfilePayloadInput,
+    unknown,
+    ProfilePayload
+  >({
     resolver: zodResolver(profilePayloadSchema),
     values: data ?? undefined,
   });
@@ -188,6 +199,22 @@ export function ProfileSettings() {
                     )}
                   />
                 </Field>
+                <Field className="col-span-2">
+                  <FieldLabel htmlFor="available">Disponible para nuevas oportunidades</FieldLabel>
+                  <Controller
+                    control={control}
+                    name="available"
+                    render={({ field }) => (
+                      <Switch
+                        id="available"
+                        name={field.name}
+                        checked={field.value ?? true}
+                        onCheckedChange={field.onChange}
+                      />
+                    )}
+                  />
+                  <FieldDescription>Controla la pastilla de disponibilidad del hero.</FieldDescription>
+                </Field>
                 <FormInputField label="Nombre" error={errors.name} {...register("name")} />
                 <FormInputField label="Título" error={errors.title} {...register("title")} />
                 <FormInputField
@@ -201,7 +228,11 @@ export function ProfileSettings() {
                     <option key={country} value={country} />
                   ))}
                 </datalist>
-                <FormInputField {...register("experience")} label="Experiencia" error={errors.experience} />
+                <FormInputField
+                  {...register("experience")}
+                  label="Experiencia (solo el número, ej. 5+)"
+                  error={errors.experience}
+                />
                 <FormInputField
                   {...register("description")}
                   label="Descripción corta"
@@ -847,6 +878,38 @@ function ProjectsSection({
               error={errors.projects?.[index]?.repoUrl}
               placeholder="https://github.com/..."
             />
+            <Controller
+              control={control}
+              name={`projects.${index}.status`}
+              render={({ field, fieldState }) => (
+                <FormSelectField
+                  label="Estado"
+                  error={fieldState.error}
+                  {...field}
+                  options={PROJECT_STATUSES.map((status) => ({
+                    value: status,
+                    label: PROJECT_STATUS_LABELS[status],
+                  }))}
+                  placeholder="Selecciona un estado..."
+                />
+              )}
+            />
+            <Field>
+              <FieldLabel htmlFor={`project-${field.id}-featured`}>Destacado</FieldLabel>
+              <Controller
+                control={control}
+                name={`projects.${index}.featured`}
+                render={({ field: featuredField }) => (
+                  <Switch
+                    id={`project-${field.id}-featured`}
+                    name={featuredField.name}
+                    checked={featuredField.value || false}
+                    onCheckedChange={featuredField.onChange}
+                  />
+                )}
+              />
+              <FieldDescription>Los proyectos destacados se muestran como casos principales.</FieldDescription>
+            </Field>
             <Field className="col-span-2" data-invalid={!!errors.projects?.[index]?.image}>
               <FieldLabel>Imagen</FieldLabel>
               <ImageUpload
@@ -867,6 +930,24 @@ function ProjectsSection({
               {...register(`projects.${index}.description`)}
               label="Descripción"
               error={errors.projects?.[index]?.description}
+              containerClassName="col-span-2"
+            />
+            <FormTextareaField
+              {...register(`projects.${index}.problem`)}
+              label="Problema (opcional, para destacados)"
+              error={errors.projects?.[index]?.problem}
+              containerClassName="col-span-2"
+            />
+            <FormTextareaField
+              {...register(`projects.${index}.role`)}
+              label="Rol (opcional, para destacados)"
+              error={errors.projects?.[index]?.role}
+              containerClassName="col-span-2"
+            />
+            <FormTextareaField
+              {...register(`projects.${index}.result`)}
+              label="Resultado (opcional, para destacados)"
+              error={errors.projects?.[index]?.result}
               containerClassName="col-span-2"
             />
             <Controller
@@ -897,6 +978,11 @@ function ProjectsSection({
           projectFields.append({
             title: "",
             description: "",
+            problem: "",
+            role: "",
+            result: "",
+            status: "open-source",
+            featured: false,
             url: "",
             repoUrl: "",
             image: "",
