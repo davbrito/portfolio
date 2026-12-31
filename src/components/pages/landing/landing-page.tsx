@@ -32,10 +32,12 @@ export function LandingPage({ data }: { data: PortfolioData }) {
   const coreSkills = allSkills.filter((skill) => isCoreSkill(skill.level)).map((skill) => skill.name);
 
   // Cifras del hero: todas salen del contenido real del perfil.
+  const companyCount = new Set(experience.map((item) => item.company)).size;
+
   const stats = [
-    { value: profile.experience, label: "de experiencia" },
-    { value: String(new Set(experience.map((item) => item.company)).size), label: "empresas" },
-    { value: String(projects.length), label: "proyectos publicados" },
+    { value: profile.experience, label: "años de experiencia" },
+    ...(companyCount > 1 ? [{ value: String(companyCount), label: "empresas" }] : []),
+    { value: String(projects.length), label: projects.length === 1 ? "proyecto publicado" : "proyectos publicados" },
     { value: String(allSkills.length), label: "tecnologías" },
   ];
 
@@ -67,7 +69,7 @@ export function LandingPage({ data }: { data: PortfolioData }) {
               eyebrow="Experiencia"
               title="Dónde he trabajado y qué"
               accent="logré."
-              description="Cada puesto con sus resultados; las cifras clave van resaltadas."
+              description="Cada puesto con sus responsabilidades y aportes principales."
             />
             <Experience experience={experience} />
           </section>
